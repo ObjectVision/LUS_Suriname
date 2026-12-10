@@ -373,12 +373,6 @@ container Classifications: Using = "Units"
 	}
 	unit<uint8> materialtype: nrofrows = 15
 	{
-		attribute<string> label_source:
-			['Koper'         ,'Mangaan'          ,'IJzererts',
-			 'Goud'          ,'Platina'          ,'Dolomiet',
-			 'Bauxiet'       ,'Bauxietverwerking','Raffinaderij',
-			 'Aardolie'      ,'Chroom'           ,'Diamant',
-			 'Molybdeen'     ,'Nikkel'           ,'Tin'], Descr = "The name of the raw material in the source data, which is in Dutch.";
 		attribute<string> label:
 			['Copper'        ,'Manganese'        ,'Iron ore',
 			 'Gold'          ,'Platinum'         ,'Dolomite',

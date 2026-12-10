@@ -15,10 +15,10 @@ container material
 		unit<uint32> mining
 		:	DialogData      = "geometry"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/factor/mining_utm.dbf"
+		,	StorageName     = "%ProjDir%/data/Factor/mining_utm.dbf"
 		,	StorageReadOnly = "True"
 		{
-			attribute<geography/SurinameCoord>        geometry (polygon): StorageName = "%ProjDir%/data/factor/mining_utm.shp";
+			attribute<geography/SurinameCoord>        geometry (polygon): StorageName = "%ProjDir%/data/Factor/mining_utm.shp";
 			attribute<uint32>                         DN;
 			attribute<Classifications/mining_classes> type := rlookup(DN, Classifications/mining_classes/code_source);
 		}
@@ -26,10 +26,10 @@ container material
 		unit<uint32> timber
 		:	DialogData      = "geometry"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/factor/timber.dbf"
+		,	StorageName     = "%ProjDir%/data/Factor/timber.dbf"
 		,	StorageReadOnly = "True"
 		{
-			attribute<geography/SurinameCoord> geometry (polygon): StorageName = "%ProjDir%/data/factor/timber.shp";
+			attribute<geography/SurinameCoord> geometry (polygon): StorageName = "%ProjDir%/data/Factor/timber.shp";
 		}
 	}
 	container preparation: IsHidden = "True"

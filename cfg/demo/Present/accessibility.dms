@@ -42,29 +42,29 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 		unit<uint32> materials_lutchman
 		:	DialogData      = "location"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/materials/Grondstoffen Lutchman&Karssen.dbf"
+		,	StorageName     = "%ProjDir%/data/Materials/raw_materials_lutchman_karssen.dbf"
 		,	StorageReadOnly = "True"
 		,	Descr           = "Locations of raw materials."
 		{
 			attribute<geography/SurinameCoord> location
 			:	label       = "raw material"
-			,	StorageName = "%ProjDir%/data/materials/Grondstoffen Lutchman&Karssen.shp";
-			attribute<string>                       GrondStof: Descr = "The raw material, in Dutch.";
-			attribute<Classifications/materialtype> type := rlookup(GrondStof, Classifications/materialtype/label_source);
+			,	StorageName = "%ProjDir%/data/Materials/raw_materials_lutchman_karssen.shp";
+			attribute<string>                       material: Descr = "The raw material.";
+			attribute<Classifications/materialtype> type := rlookup(material, Classifications/materialtype/label);
 		}
 
 		unit<uint32> materials_planatlas
 		:	DialogData      = "location"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/materials/Grondstoffen_planatlas.dbf"
+		,	StorageName     = "%ProjDir%/data/Materials/raw_materials_planatlas.dbf"
 		,	StorageReadOnly = "True"
 		,	Descr           = "Locations of raw materials from the Planatlas."
 		{
 			attribute<geography/SurinameCoord> location
 			:	label       = "raw material"
-			,	StorageName = "%ProjDir%/data/materials/Grondstoffen_planatlas.shp";
-			attribute<string>                       GrondStof: Descr = "The raw material, in Dutch.";
-			attribute<Classifications/materialtype> type := rlookup(GrondStof, Classifications/materialtype/label_source);
+			,	StorageName = "%ProjDir%/data/Materials/raw_materials_planatlas.shp";
+			attribute<string>                       material: Descr = "The raw material.";
+			attribute<Classifications/materialtype> type := rlookup(material, Classifications/materialtype/label);
 		}
 
 		unit<uint32> materials := union_unit(materials_lutchman, materials_planatlas), DialogData = "location", DialogType = "Map"
@@ -79,7 +79,7 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			unit<uint32> all
 			:	DialogData      = "geometry"
 			,	DialogType      = "Map"
-			,	StorageName     = "%ProjDir%/data/factor/hydro.shp"
+			,	StorageName     = "%ProjDir%/data/Factor/hydro.shp"
 			,	StorageType     = "gdal.vect"
 			,	StorageReadOnly = "True"
 			,	Descr           = "Rivers as polygons; the distance to a river is measured from its banks."
@@ -113,13 +113,13 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			unit<uint32> unpaved
 			:	DialogData      = "line"
 			,	DialogType      = "Map"
-			,	StorageName     = "%ProjDir%/data/factor/road_unpaved.dbf"
+			,	StorageName     = "%ProjDir%/data/Factor/roads_unpaved.dbf"
 			,	StorageReadOnly = "True"
 			,	Source          = "Digitised for the project, received 16 June 2011."
 			{
 				attribute<geography/SurinameCoord> line (arc)
 				:	label       = "road unpaved"
-				,	StorageName = "%ProjDir%/data/factor/road_unpaved.shp"
+				,	StorageName = "%ProjDir%/data/Factor/roads_unpaved.shp"
 				{
 					parameter<uint32> PenColor := rgb(100, 100, 100), DialogType = "PenColor";
 					parameter<int16>  PenWidth := 2s, DialogType = "PenWidth";
@@ -130,12 +130,12 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			unit<uint32> paved
 			:	DialogData      = "line"
 			,	DialogType      = "Map"
-			,	StorageName     = "%ProjDir%/data/factor/road_pav.dbf"
+			,	StorageName     = "%ProjDir%/data/Factor/roads_paved.dbf"
 			,	StorageReadOnly = "True"
 			{
 				attribute<geography/SurinameCoord> line (arc)
 				:	label       = "road paved source"
-				,	StorageName = "%ProjDir%/data/factor/road_pav.shp";
+				,	StorageName = "%ProjDir%/data/Factor/roads_paved.shp";
 			}
 
 			unit<uint32> OSM
@@ -153,13 +153,13 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			unit<uint32> proposed_base
 			:	DialogData      = "line"
 			,	DialogType      = "Map"
-			,	StorageName     = "%ProjDir%/data/RoadNew/Road_proposed_VierGebr_single.dbf"
+			,	StorageName     = "%ProjDir%/data/RoadNew/road_proposed_brazil.dbf"
 			,	StorageReadOnly = "True"
 			,	Source          = "Digitised for the project."
 			{
 				attribute<geography/SurinameCoord> line (arc)
 				:	label       = "proposed road to Brazil"
-				,	StorageName = "%ProjDir%/data/RoadNew/Road_proposed_VierGebr_single.shp";
+				,	StorageName = "%ProjDir%/data/RoadNew/road_proposed_brazil.shp";
 
 				attribute<Classifications/roadtype> OSMtype
 				:	[6   ,13  ,6   ,13  ,13  ,13  ,13  ,6   ,6   ,6   ,13  ,13  ,13  ,13  ,13  ,13  ,13  ,13  ,13  ,6   ,6]
@@ -173,12 +173,12 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			unit<uint32> proposed_crossway
 			:	DialogData      = "line"
 			,	DialogType      = "Map"
-			,	StorageName     = "%ProjDir%/data/RoadNew/Wegvertakkingen_single.dbf"
+			,	StorageName     = "%ProjDir%/data/RoadNew/road_junctions.dbf"
 			,	StorageReadOnly = "True"
 			{
 				attribute<geography/SurinameCoord> line (arc)
 				:	label       = "proposed crossways"
-				,	StorageName = "%ProjDir%/data/RoadNew/Wegvertakkingen_single.shp";
+				,	StorageName = "%ProjDir%/data/RoadNew/road_junctions.shp";
 
 				attribute<Classifications/roadtype> OSMtype := const(13, ., Classifications/roadtype), label = "proposed crossways";
 			}
@@ -195,28 +195,28 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 		unit<uint32> village
 		:	DialogData      = "location"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/factor/dorpen.dbf"
+		,	StorageName     = "%ProjDir%/data/Factor/villages.dbf"
 		,	StorageReadOnly = "True"
 		{
 			attribute<geography/SurinameCoord> location
 			:	label       = "village"
-			,	StorageName = "%ProjDir%/data/factor/dorpen.shp"
+			,	StorageName = "%ProjDir%/data/Factor/villages.shp"
 			{
 				parameter<uint32>  SymbolColor := rgb(0, 0, 0), DialogType = "SymbolColor";
 				parameter<float32> SymbolSize  := 14f, DialogType = "SymbolSize";
 				parameter<int16>   SymbolIndex := 169s, DialogType = "SymbolIndex";
 			}
-			attribute<string> naam: DialogType = "LabelText", Descr = "The name of the village.";
-			attribute<uint8>  size_class := isDefined(rlookup(naam, village_wikipedia/name)) ? 2b : 1b, Descr = "2 for the larger villages, 1 for the others.";
+			attribute<string> name: DialogType = "LabelText", Descr = "The name of the village.";
+			attribute<uint8>  size_class := isDefined(rlookup(name, village_wikipedia/name)) ? 2b : 1b, Descr = "2 for the larger villages, 1 for the others.";
 		}
 		unit<uint32> airport
 		:	DialogData      = "geometry"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/factor/airports.dbf"
+		,	StorageName     = "%ProjDir%/data/Factor/airports.dbf"
 		,	StorageReadOnly = "True"
 		{
 			attribute<geography/SurinameCoord> location
-			:	StorageName = "%ProjDir%/data/factor/airports.shp"
+			:	StorageName = "%ProjDir%/data/Factor/airports.shp"
 			,	label       = "airport"
 			{
 				parameter<uint32>  SymbolColor     := rgb(0, 0, 0), DialogType = "SymbolColor";
@@ -229,10 +229,10 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 		unit<uint32> dam
 		:	DialogData      = "geometry"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/factor/dammen.dbf"
+		,	StorageName     = "%ProjDir%/data/Factor/dams.dbf"
 		,	StorageReadOnly = "True"
 		{
-			attribute<geography/SurinameCoord> geometry (arc): StorageName = "%ProjDir%/data/factor/dammen.shp"
+			attribute<geography/SurinameCoord> geometry (arc): StorageName = "%ProjDir%/data/Factor/dams.shp"
 			{
 				parameter<uint32> PenColor := rgb(0, 200, 200), DialogType = "PenColor";
 				parameter<int16>  PenWidth := 2s, DialogType = "PenWidth";
@@ -348,10 +348,10 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 
 		unit<uint32> town :=
 			select_with_org_rel(
-				   sources/village/naam == 'Nieuw Nickerie'
-				|| sources/village/naam == 'Paramaribo'
-				|| sources/village/naam == 'Albina'
-				|| sources/village/naam == 'Brownsweg'
+				   sources/village/name == 'Nieuw Nickerie'
+				|| sources/village/name == 'Paramaribo'
+				|| sources/village/name == 'Albina'
+				|| sources/village/name == 'Brownsweg'
 			), DialogData = "location", DialogType = "Map"
 		{
 			attribute<Geography/SurinameCoord> location := sources/village/location[org_rel], label = "town"
@@ -361,7 +361,7 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 				parameter<m>       SymbolWorldSize := 60[m], DialogType = "SymbolWorldSize";
 				parameter<int16>   SymbolIndex     := 202s, DialogType = "SymbolIndex";
 			}
-			attribute<string>                     name   := sources/village/naam[org_rel], DialogType = "LabelText";
+			attribute<string>                     name   := sources/village/name[org_rel], DialogType = "LabelText";
 			attribute<Geography/Suriname250mGrid> gridnr := location[Geography/Suriname250mGrid];
 		}
 

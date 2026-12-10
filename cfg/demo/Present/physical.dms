@@ -13,23 +13,23 @@ container physical
 	container sources: IsHidden = "True"
 	{
 		attribute<m> elevation (Geography/Suriname250mGridSrc)
-		:	StorageName     = "%ProjDir%/data/Factor/hoogtekaart.tif"
+		:	StorageName     = "%ProjDir%/data/Factor/elevation.tif"
 		,	StorageReadOnly = "True"
 		,	cdf             = "Classifications/m_elevation/ClassBreaks";
 
 		attribute<degrees> slope (Geography/Suriname250mGridSrc)
-		:	StorageName     = "%ProjDir%/data/Factor/rastert_slope_g2.tif"
+		:	StorageName     = "%ProjDir%/data/Factor/slope.tif"
 		,	StorageReadOnly = "True";
 
 		unit<uint32> soil
 		:	DialogData      = "geometry"
 		,	DialogType      = "Map"
-		,	StorageName     = "%ProjDir%/data/factor/Bodem_su_UTM.dbf"
+		,	StorageName     = "%ProjDir%/data/Factor/soil_utm.dbf"
 		,	StorageReadOnly = "True"
 		{
 			attribute<geography/SurinameCoord> geometry (polygon)
 			:	label       = "Soil"
-			,	StorageName = "%ProjDir%/data/factor/Bodem_su_UTM.shp"
+			,	StorageName = "%ProjDir%/data/Factor/soil_utm.shp"
 			{
 				parameter<uint32> PenColor := rgb(0, 0, 200), DialogType = "PenColor";
 				parameter<int16>  PenWidth := 1s, DialogType = "PenWidth";

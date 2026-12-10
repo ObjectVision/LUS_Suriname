@@ -11,7 +11,7 @@
 container reference
 {
 	unit<uint32> admin_regions
-	:	StorageName     = "%ProjDir%/data/Reference/Bestuursressorten.shp"
+	:	StorageName     = "%ProjDir%/data/Reference/admin_regions.shp"
 	,	StorageReadOnly = "True"
 	,	Descr           = "The administrative regions (ressorts) of Suriname."
 	{
@@ -21,7 +21,7 @@ container reference
 	}
 
 	unit<uint32> admin_regions_detail
-	:	StorageName     = "%ProjDir%/data/Reference/adm.shp"
+	:	StorageName     = "%ProjDir%/data/Reference/admin_regions_detail.shp"
 	,	StorageReadOnly = "True"
 	,	Descr           = "The administrative regions in more detail; they define which cells are in Suriname."
 	{
@@ -31,7 +31,7 @@ container reference
 	}
 
 	unit<uint32> coastline
-	:	StorageName     = "%ProjDir%/data/Reference/waterland.shp"
+	:	StorageName     = "%ProjDir%/data/Reference/countries.shp"
 	,	StorageReadOnly = "True"
 	,	Descr           = "Land and inland water; a cell outside Suriname and outside these polygons is sea."
 	{

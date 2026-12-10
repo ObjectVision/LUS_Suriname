@@ -13,7 +13,7 @@ container policy
 	unit<uint32> protected_areas
 	:	DialogData      = "geometry"
 	,	DialogType      = "Map"
-	,	StorageName     = "%ProjDir%/data/factor/protect.shp"
+	,	StorageName     = "%ProjDir%/data/Factor/protected_areas.shp"
 	,	StorageReadOnly = "True"
 	,	IsHidden        = "True"
 	{
@@ -25,7 +25,7 @@ container policy
 	unit<uint32> dam_impact_areas
 	:	DialogData      = "geometry"
 	,	DialogType      = "Map"
-	,	StorageName     = "%ProjDir%/data/factor/dam_impact_area.shp"
+	,	StorageName     = "%ProjDir%/data/Factor/dam_impact_area.shp"
 	,	StorageReadOnly = "True"
 	,	IsHidden        = "True"
 	{

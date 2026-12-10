@@ -27,7 +27,7 @@ container LandUse
 		}
 
 		unit<uint32> vegland
-		:	StorageName     = "%ProjDir%/data/LandUse/vegetatie_utm.shp"
+		:	StorageName     = "%ProjDir%/data/LandUse/vegetation_utm.shp"
 		,	StorageType     = "gdal.vect"
 		,	StorageReadOnly = "True"
 		{
