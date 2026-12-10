@@ -22,6 +22,7 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 	attribute<impedance> village        (Geography/Suriname250mGrid) := preparation/DistTo/village;
 	attribute<impedance> airport        (Geography/Suriname250mGrid) := preparation/DistTo/airport;
 	attribute<impedance> materials      (Geography/Suriname250mGrid) := preparation/DistTo/materials;
+	attribute<ratio>     population_10km (Geography/Suriname250mGrid) := value(preparation/population/within_10km / max(preparation/population/within_10km), ratio), Descr = "Inhabitants within 10 km, weighted by distance, relative to the highest value in Suriname.";
 
 	container source_layers
 	{
@@ -39,6 +40,11 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 
 	container sources: IsHidden = "True"
 	{
+		container population: Descr = "GHSL GHS-POP R2023A: inhabitants per cell. 2025 is a projection of the source. Written by cfg/prepare_data.dms."
+		{
+			attribute<float32> population_2020 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/population_2020.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<float32> population_2025 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/population_2025.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+		}
 		unit<uint32> materials_lutchman
 		:	DialogData      = "location"
 		,	DialogType      = "Map"
@@ -259,6 +265,11 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 	}
 	container preparation: IsHidden = "True"
 	{
+		container population
+		{
+			attribute<float32> start_year  (Geography/Suriname250mGrid) := sources/population/population_2020 + (sources/population/population_2025 - sources/population/population_2020) * float32(/ModelParameters/Advanced/StartYear - 2020[YearRange]) / 5f, Descr = "Inhabitants per cell in the start year, interpolated between GHSL 2020 and 2025.";
+			attribute<float32> within_10km (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname ? potential(start_year, Geography/DistMatrices/p10000m/PotRange/RelWeightSqrt) : (0 / 0)[float32];
+		}
 		container road
 		{
 			unit<uint32> paved := select_with_org_rel(id(sources/road/paved) == 9274 || id(sources/road/paved) == 9276), DialogData = "line", DialogType = "Map", Descr = "Two paved roads that OpenStreetMap lacks."

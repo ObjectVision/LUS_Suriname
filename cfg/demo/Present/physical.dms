@@ -37,6 +37,15 @@ container physical
 			attribute<String>                    DOMSOIL_UN;
 			attribute<Classifications/soiltypes> type := rlookup(DOMSOIL_UN, Classifications/soiltypes/name);
 		}
+		container new_layers: Descr = "Written by cfg/prepare_data.dms on the model grid."
+		{
+			attribute<uint16> flood_depth_rp100_cm (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/flood_depth_rp100_cm.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "JRC CEMS-GloFAS river flood hazard: mean water depth in cm of a flood with a return period of 100 years.";
+			attribute<uint8> soil_clay_pct (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/soil_clay_pct.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "SoilGrids 2.0, 5 to 15 cm: percentage clay.";
+			attribute<uint8> soil_sand_pct (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/soil_sand_pct.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "SoilGrids 2.0, 5 to 15 cm: percentage sand.";
+			attribute<uint8> soil_ph_x10 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/soil_ph_x10.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "SoilGrids 2.0, 5 to 15 cm: pH in water, times 10.";
+			attribute<uint8> soil_organic_carbon_gkg (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/soil_organic_carbon_gkg.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "SoilGrids 2.0, 5 to 15 cm: organic carbon in g per kg.";
+			attribute<uint8> surface_water_occurrence (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/surface_water_occurrence.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "JRC Global Surface Water 1984-2021: percentage of the observations with water.";
+		}
 	}
 	container preparation: IsHidden = "True"
 	{
@@ -68,4 +77,10 @@ container physical
 	attribute<m>                         elevation (Geography/Suriname250mGrid) := preparation/elevation, cdf = "Classifications/m_elevation/ClassBreaks";
 	attribute<degrees>                   slope     (Geography/Suriname250mGrid) := preparation/slope;
 	attribute<Classifications/soiltypes> soil      (Geography/Suriname250mGrid) := preparation/soil;
+	attribute<m>                         flood_depth         (Geography/Suriname250mGrid) := value(float32(sources/new_layers/flood_depth_rp100_cm) / 100f, m), Descr = "Water depth of a river flood that occurs once in 100 years.";
+	attribute<ratio>                     clay_share          (Geography/Suriname250mGrid) := value(float32(sources/new_layers/soil_clay_pct) / 100f, ratio), Descr = "Share of clay in the topsoil; 0 where SoilGrids has no data, in water areas.";
+	attribute<ratio>                     sand_share          (Geography/Suriname250mGrid) := value(float32(sources/new_layers/soil_sand_pct) / 100f, ratio), Descr = "Share of sand in the topsoil; 0 where SoilGrids has no data, in water areas.";
+	attribute<float32>                   soil_ph             (Geography/Suriname250mGrid) := float32(sources/new_layers/soil_ph_x10) / 10f, Descr = "pH of the topsoil; 0 where SoilGrids has no data, in water areas.";
+	attribute<float32>                   organic_carbon      (Geography/Suriname250mGrid) := float32(sources/new_layers/soil_organic_carbon_gkg), Descr = "Organic carbon in the topsoil in g per kg; 0 where SoilGrids has no data, in water areas.";
+	attribute<ratio>                     surface_water_share (Geography/Suriname250mGrid) := value(float32(sources/new_layers/surface_water_occurrence) / 100f, ratio), Descr = "Share of the time that the cell was under water, 1984-2021.";
 }

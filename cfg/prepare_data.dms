@@ -1,0 +1,222 @@
+//**********************************************************************************************************************************************************************************************
+//**                                                                                                                                                                                          **
+//**   Preparation of the recent data of LUS Suriname, 2026                                                                                                                                   **
+//**                                                                                                                                                                                          **
+//**   Reads the downloaded source maps from %LocalDataDir%/LUS_Suriname/downloads and writes them as maps of 250 m on the model grid to the folder data.                                    **
+//**   The model itself (demo.dms) only reads the written maps; this configuration is only needed to refresh them. data/SOURCES.md lists the sources and download links.                     **
+//**                                                                                                                                                                                          **
+//**********************************************************************************************************************************************************************************************
+
+container prepare_data
+{
+	container Parameters
+	{
+		parameter<string> DownloadDir := '%LocalDataDir%/LUS_Suriname/downloads', Descr = "The folder with the downloaded source maps, one subfolder per source.";
+		parameter<string> DataDir     := '%ProjDir%/data';
+
+		parameter<float32> GridOriginX := 340025f, Descr = "The model grid, the same as Geography/Suriname250mGrid in demo/geography.dms: the upper left corner in UTM 21N, the cell size and the number of columns and rows.";
+		parameter<float32> GridOriginY := 666150f;
+		parameter<float32> Gridsize    := 250f;
+		parameter<int16>   GridNrCols  := 1990s;
+		parameter<int16>   GridNrRows  := 2025s;
+
+		parameter<int32>   SamplesPerSide := 5i, Descr = "Maps in latitude and longitude are sampled at 5 x 5 points per cell of 250 m, so every 50 m.";
+
+		parameter<float64> MinLon := -58.6, Descr = "The window that is read from the maps in latitude and longitude; it covers the model grid.";
+		parameter<float64> MaxLon := -53.8;
+		parameter<float64> MinLat :=   1.4;
+		parameter<float64> MaxLat :=   6.1;
+
+		parameter<float64> EarthRadius := 6371008.8, Descr = "Mean radius of the earth in m, for the area of a cell in latitude and longitude.";
+
+		parameter<uint16> StartYear := 2023w, Descr = "The year of the new land cover map; mining and forest loss are split into the periods up to and after this year.";
+	}
+
+	unit<fpoint> utm21: SpatialReference = "EPSG:32621";
+	unit<dpoint> wgs84: SpatialReference = "EPSG:4326";
+
+	unit<spoint> Grid250m :=
+		range(
+			gridset(utm21, point_xy(Parameters/Gridsize, -Parameters/Gridsize, utm21), point_xy(Parameters/GridOriginX, Parameters/GridOriginY, utm21), spoint)
+			, point_xy(0s, 0s)
+			, point_xy(Parameters/GridNrCols, Parameters/GridNrRows)
+		), Descr = "The model grid."
+	{
+		attribute<utm21> geometry := value((fpoint(id(.)) + point_xy(0.5f, 0.5f)) * fpoint(GetProjectionFactor(.)) + fpoint(GetProjectionOffset(.)), utm21), Descr = "The centre of the cell.";
+		attribute<wgs84> latlon   := convert(dpoint(geometry), wgs84);
+	}
+
+	unit<ipoint> Grid50m :=
+		range(
+			gridset(utm21, point_xy(Parameters/Gridsize / float32(Parameters/SamplesPerSide), -Parameters/Gridsize / float32(Parameters/SamplesPerSide), utm21), point_xy(Parameters/GridOriginX, Parameters/GridOriginY, utm21), ipoint)
+			, point_xy(0i, 0i)
+			, point_xy(int32(Parameters/GridNrCols) * Parameters/SamplesPerSide, int32(Parameters/GridNrRows) * Parameters/SamplesPerSide)
+		), Descr = "Sample points for the maps in latitude and longitude: 5 x 5 per model cell."
+	{
+		attribute<utm21>    geometry      := value((fpoint(id(.)) + point_xy(0.5f, 0.5f)) * fpoint(GetProjectionFactor(.)) + fpoint(GetProjectionOffset(.)), utm21), Descr = "The centre of the cell.";
+		attribute<wgs84>    latlon        := convert(dpoint(geometry), wgs84);
+		attribute<Grid250m> cell_rel      := point_xy(int16(pointCol(id(.)) / Parameters/SamplesPerSide), int16(pointRow(id(.)) / Parameters/SamplesPerSide), Grid250m);
+		attribute<float64>  cell_area_3ss := sqr(Parameters/EarthRadius * 3d / 3600d * pi() / 180d) * cos(pointRow(latlon) * pi() / 180d), Descr = "The area in m2 of a cell of 3 arc seconds at this latitude.";
+	}
+	parameter<uint32>  SamplesPerCell := uint32(Parameters/SamplesPerSide * Parameters/SamplesPerSide);
+	parameter<float32> CellArea       := sqr(Parameters/Gridsize), Descr = "The area of a model cell in m2.";
+
+	template Window_T: Descr = "The part of a map in latitude and longitude that covers the model grid, on the pixel grid of the map, so that the pixels are read as they are."
+	{
+		// begin case parameters
+		parameter<float64> origin_lon;
+		parameter<float64> origin_lat;
+		parameter<float64> cellsize_lon;
+		parameter<float64> cellsize_lat;
+		// end case parameters
+
+		unit<ipoint> result :=
+			range(
+				gridset(wgs84, point_xy(cellsize_lon, -cellsize_lat, wgs84), point_xy(origin_lon, origin_lat, wgs84), ipoint)
+				, point_xy(int32((Parameters/MinLon - origin_lon) / cellsize_lon), int32((origin_lat - Parameters/MaxLat) / cellsize_lat))
+				, point_xy(int32((Parameters/MaxLon - origin_lon) / cellsize_lon) + 1i, int32((origin_lat - Parameters/MinLat) / cellsize_lat) + 1i)
+			);
+	}
+
+	container Windows: Descr = "Per source the window that is read; the upper left corner and the pixel size are those of the source file."
+	{
+		container Hansen       := Window_T(-60d, 10d, 0.00025, 0.00025);
+		container SurfaceWater := Window_T(-60d, 10d, 0.00025, 0.00025);
+		container Mining       := Window_T(-79.40655, 8.29206, 0.00045, 0.00045), Descr = "Read at five times the pixel size of 9e-05 degrees, about 50 m, the distance between the sample points.";
+		container GHSL         := Window_T(-60.007916406594106, 9.099583499612905, 0.0008333333300326821, 0.0008333333299795073);
+		container Flood        := Window_T(-60.010415566694434, 10.00706666666666, 0.0008333333356347339, 0.0008333333333325754);
+	}
+
+	container LandCover: Descr = "Esri/Impact Observatory 10 m Annual Land Use Land Cover v02, 2023, tile 21N, in UTM 21N like the model. Per cell of 250 m the percentage of the 10 m pixels of each class."
+	{
+		unit<ipoint> Grid10m :=
+			range(
+				gridset(utm21, point_xy(10f, -10f, utm21), point_xy(Parameters/GridOriginX + 5f, Parameters/GridOriginY, utm21), ipoint)
+				, point_xy(0i, 0i)
+				, point_xy(49394i, int32(Parameters/GridNrRows) * 25i)
+			), Descr = "The 10 m pixels of the source over the model grid. They lie 5 m east of the model grid, and the tile ends 3.6 km before the east edge of the grid, in French Guiana."
+		{
+			attribute<uint8>    class: StorageName = "=Parameters/DownloadDir + '/esri_lulc/21N_20230101-20240101.tif'", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "1 water, 2 trees, 4 flooded vegetation, 5 crops, 7 built area, 8 bare ground, 9 snow and ice, 10 clouds, 11 rangeland, 0 no data.";
+			attribute<Grid250m> cell_rel := point_xy(int16(pointCol(id(.)) / 25i), int16(pointRow(id(.)) / 25i), Grid250m);
+		}
+
+		attribute<uint8> water              (Grid250m) := uint8(round(float32(sum(uint32(Grid10m/class ==  1b), Grid10m/cell_rel)) * 100f / 625f)), StorageName = "=Parameters/DataDir + '/LandUse/landcover_2023_water.tif'",              StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> trees              (Grid250m) := uint8(round(float32(sum(uint32(Grid10m/class ==  2b), Grid10m/cell_rel)) * 100f / 625f)), StorageName = "=Parameters/DataDir + '/LandUse/landcover_2023_trees.tif'",              StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> flooded_vegetation (Grid250m) := uint8(round(float32(sum(uint32(Grid10m/class ==  4b), Grid10m/cell_rel)) * 100f / 625f)), StorageName = "=Parameters/DataDir + '/LandUse/landcover_2023_flooded_vegetation.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> crops              (Grid250m) := uint8(round(float32(sum(uint32(Grid10m/class ==  5b), Grid10m/cell_rel)) * 100f / 625f)), StorageName = "=Parameters/DataDir + '/LandUse/landcover_2023_crops.tif'",              StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> built_area         (Grid250m) := uint8(round(float32(sum(uint32(Grid10m/class ==  7b), Grid10m/cell_rel)) * 100f / 625f)), StorageName = "=Parameters/DataDir + '/LandUse/landcover_2023_built_area.tif'",         StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> bare_ground        (Grid250m) := uint8(round(float32(sum(uint32(Grid10m/class ==  8b), Grid10m/cell_rel)) * 100f / 625f)), StorageName = "=Parameters/DataDir + '/LandUse/landcover_2023_bare_ground.tif'",        StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> rangeland          (Grid250m) := uint8(round(float32(sum(uint32(Grid10m/class == 11b), Grid10m/cell_rel)) * 100f / 625f)), StorageName = "=Parameters/DataDir + '/LandUse/landcover_2023_rangeland.tif'",          StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+	}
+
+	container Mining: Descr = "Amazon Mining Watch, mining scar masks, 10 m in latitude and longitude, read at about 50 m. Per cell of 250 m the percentage of the sample points with a mining scar first seen up to and including 2023, and after 2023."
+	{
+		unit<ipoint> Window := Windows/Mining/result
+		{
+			attribute<uint16> scar: StorageName = "=Parameters/DownloadDir + '/amw/amazon_basin_mining_scar_masks.tif'", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "The year in which the scar was first seen; a value above 10000 is a year and a quarter, such as 20251.";
+			attribute<uint16> year := scar >= 10000w ? scar / 10w : scar;
+		}
+		attribute<uint16> year (Grid50m) := Window/year[Grid50m/latlon[Window]];
+
+		attribute<uint8> until_StartYear (Grid250m) := uint8(sum(uint32(year > 0w && year <= Parameters/StartYear), Grid50m/cell_rel) * 100 / SamplesPerCell), StorageName = "=Parameters/DataDir + '/LandUse/mining_scars_until_2023.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> after_StartYear (Grid250m) := uint8(sum(uint32(year > Parameters/StartYear), Grid50m/cell_rel) * 100 / SamplesPerCell),             StorageName = "=Parameters/DataDir + '/LandUse/mining_scars_after_2023.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+	}
+
+	container ForestLoss: Descr = "Hansen Global Forest Change 2024 v1.12, the year of forest loss, 30 m in latitude and longitude. Per cell of 250 m the percentage of the sample points with forest loss in a period."
+	{
+		unit<ipoint> Window := Windows/Hansen/result
+		{
+			attribute<uint8> lossyear: StorageName = "=Parameters/DownloadDir + '/hansen/Hansen_GFC-2024-v1.12_lossyear_10N_060W.tif'", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "0 is no loss, 1 to 24 is loss in 2001 to 2024.";
+		}
+		attribute<uint8>  lossyear (Grid50m) := Window/lossyear[Grid50m/latlon[Window]];
+		attribute<uint16> year     (Grid50m) := lossyear > 0b ? 2000w + uint16(lossyear) : 0w;
+
+		attribute<uint8> loss_2001_2010 (Grid250m) := uint8(sum(uint32(year >= 2001w && year <= 2010w), Grid50m/cell_rel) * 100 / SamplesPerCell),                 StorageName = "=Parameters/DataDir + '/Factor/forest_loss_2001_2010.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> loss_2011_2023 (Grid250m) := uint8(sum(uint32(year >= 2011w && year <= Parameters/StartYear), Grid50m/cell_rel) * 100 / SamplesPerCell), StorageName = "=Parameters/DataDir + '/Factor/forest_loss_2011_2023.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint8> loss_2024      (Grid250m) := uint8(sum(uint32(year > Parameters/StartYear), Grid50m/cell_rel) * 100 / SamplesPerCell),                     StorageName = "=Parameters/DataDir + '/Factor/forest_loss_2024.tif'",      StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+	}
+
+	container Settlement: Descr = "GHSL R2023A, built-up surface in m2 and population per cell of 3 arc seconds in latitude and longitude. Per cell of 250 m the built-up surface in m2 and the number of inhabitants, from the mean density at the sample points."
+	{
+		unit<ipoint> Window := Windows/GHSL/result
+		{
+			attribute<uint16>  built_2000: StorageName = "=Parameters/DownloadDir + '/ghsl_built_2000/GHS_BUILT_S_E2000_GLOBE_R2023A_4326_3ss_V1_0_R9_C13.tif'", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint16>  built_2010: StorageName = "=Parameters/DownloadDir + '/ghsl_built_2010/GHS_BUILT_S_E2010_GLOBE_R2023A_4326_3ss_V1_0_R9_C13.tif'", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint16>  built_2020: StorageName = "=Parameters/DownloadDir + '/ghsl_built_2020/GHS_BUILT_S_E2020_GLOBE_R2023A_4326_3ss_V1_0_R9_C13.tif'", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint16>  built_2025: StorageName = "=Parameters/DownloadDir + '/ghsl_built_2025/GHS_BUILT_S_E2025_GLOBE_R2023A_4326_3ss_V1_0_R9_C13.tif'", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<float64> pop_2020:   StorageName = "=Parameters/DownloadDir + '/ghsl_pop_2020/GHS_POP_E2020_GLOBE_R2023A_4326_3ss_V1_0_R9_C13.tif'",       StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<float64> pop_2025:   StorageName = "=Parameters/DownloadDir + '/ghsl_pop_2025/GHS_POP_E2025_GLOBE_R2023A_4326_3ss_V1_0_R9_C13.tif'",       StorageType = "gdal.grid", StorageReadOnly = "True";
+		}
+		attribute<Window> window_rel (Grid50m) := Grid50m/latlon[Window];
+
+		attribute<uint16>  builtup_m2_2000 (Grid250m) := uint16(round(sum(float32(float64(Window/built_2000[window_rel]) / Grid50m/cell_area_3ss), Grid50m/cell_rel) / float32(SamplesPerCell) * CellArea)), StorageName = "=Parameters/DataDir + '/Factor/builtup_m2_2000.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint16>  builtup_m2_2010 (Grid250m) := uint16(round(sum(float32(float64(Window/built_2010[window_rel]) / Grid50m/cell_area_3ss), Grid50m/cell_rel) / float32(SamplesPerCell) * CellArea)), StorageName = "=Parameters/DataDir + '/Factor/builtup_m2_2010.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint16>  builtup_m2_2020 (Grid250m) := uint16(round(sum(float32(float64(Window/built_2020[window_rel]) / Grid50m/cell_area_3ss), Grid50m/cell_rel) / float32(SamplesPerCell) * CellArea)), StorageName = "=Parameters/DataDir + '/Factor/builtup_m2_2020.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<uint16>  builtup_m2_2025 (Grid250m) := uint16(round(sum(float32(float64(Window/built_2025[window_rel]) / Grid50m/cell_area_3ss), Grid50m/cell_rel) / float32(SamplesPerCell) * CellArea)), StorageName = "=Parameters/DataDir + '/Factor/builtup_m2_2025.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<float32> population_2020 (Grid250m) := sum(float32(MakeDefined(Window/pop_2020[window_rel], 0d) / Grid50m/cell_area_3ss), Grid50m/cell_rel) / float32(SamplesPerCell) * CellArea, StorageName = "=Parameters/DataDir + '/Factor/population_2020.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+		attribute<float32> population_2025 (Grid250m) := sum(float32(MakeDefined(Window/pop_2025[window_rel], 0d) / Grid50m/cell_area_3ss), Grid50m/cell_rel) / float32(SamplesPerCell) * CellArea, StorageName = "=Parameters/DataDir + '/Factor/population_2025.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+	}
+
+	container Flood: Descr = "JRC CEMS-GloFAS river flood hazard v2.1.2, water depth in m for a flood with a return period of 100 years, 3 arc seconds in latitude and longitude. Per cell of 250 m the mean depth in cm over the sample points."
+	{
+		unit<ipoint> Window := Windows/Flood/result
+		{
+			attribute<float32> depth: StorageName = "=Parameters/DownloadDir + '/flood/ID82_N10_W60_RP100_depth.tif'", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "-9999 is no data, outside the flooded area.";
+		}
+		attribute<float32> depth (Grid50m) := Window/depth[Grid50m/latlon[Window]];
+		attribute<uint16> depth_rp100_cm (Grid250m) := uint16(round(sum(IsDefined(depth) && depth > 0f ? depth : 0f, Grid50m/cell_rel) / float32(SamplesPerCell) * 100f)), StorageName = "=Parameters/DataDir + '/Factor/flood_depth_rp100_cm.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+	}
+
+	container SurfaceWater: Descr = "JRC Global Surface Water v1.4, occurrence 1984 to 2021: the percentage of the observations in which a pixel was water, 30 m in latitude and longitude. Per cell of 250 m the mean over the sample points."
+	{
+		unit<ipoint> Window := Windows/SurfaceWater/result
+		{
+			attribute<uint8> occurrence: StorageName = "=Parameters/DownloadDir + '/gsw/occurrence_60W_10Nv1_4_2021.tif'", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "0 to 100; 255 is no data.";
+		}
+		attribute<uint8> occurrence (Grid50m) := Window/occurrence[Grid50m/latlon[Window]];
+		attribute<uint8> occurrence_pct (Grid250m) := uint8(round(float32(sum(uint32(occurrence <= 100b ? occurrence : 0b), Grid50m/cell_rel)) / float32(SamplesPerCell))), StorageName = "=Parameters/DataDir + '/Factor/surface_water_occurrence.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+	}
+
+	container Soil: Descr = "SoilGrids 2.0, mean prediction at 5 to 15 cm, downloaded from the WCS of ISRIC in latitude and longitude at 0.002 degrees. Per cell of 250 m the value at its centre."
+	{
+		unit<ipoint> Window :=
+			range(
+				gridset(wgs84, point_xy(0.0020000000000000026, -0.0019999999999999996, wgs84), point_xy(-58.5, 6.1, wgs84), ipoint)
+				, point_xy(0i, 0i)
+				, point_xy(2300i, 2350i)
+			), Descr = "The extent and pixel size of the WCS download."
+		{
+			attribute<int16> clay:  StorageName = "=Parameters/DownloadDir + '/soilgrids/clay_5-15cm_mean.tif'",  StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "Clay content in g/kg.";
+			attribute<int16> sand:  StorageName = "=Parameters/DownloadDir + '/soilgrids/sand_5-15cm_mean.tif'",  StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "Sand content in g/kg.";
+			attribute<int16> phh2o: StorageName = "=Parameters/DownloadDir + '/soilgrids/phh2o_5-15cm_mean.tif'", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "pH in water times 10.";
+			attribute<int16> soc:   StorageName = "=Parameters/DownloadDir + '/soilgrids/soc_5-15cm_mean.tif'",   StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "Soil organic carbon in dg/kg.";
+		}
+		attribute<Window> window_rel (Grid250m) := Grid250m/latlon[Window];
+
+		attribute<uint8> clay_pct (Grid250m) := uint8(min_elem(round(float32(Window/clay[window_rel])  / 10f), 100i)), StorageName = "=Parameters/DataDir + '/Factor/soil_clay_pct.tif'",           StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE", Descr = "Clay content in percent.";
+		attribute<uint8> sand_pct (Grid250m) := uint8(min_elem(round(float32(Window/sand[window_rel])  / 10f), 100i)), StorageName = "=Parameters/DataDir + '/Factor/soil_sand_pct.tif'",           StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE", Descr = "Sand content in percent.";
+		attribute<uint8> ph_x10   (Grid250m) := uint8(Window/phh2o[window_rel]),                                       StorageName = "=Parameters/DataDir + '/Factor/soil_ph_x10.tif'",             StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE", Descr = "pH in water times 10.";
+		attribute<uint8> soc_gkg  (Grid250m) := uint8(min_elem(round(float32(Window/soc[window_rel])   / 10f), 255i)), StorageName = "=Parameters/DataDir + '/Factor/soil_organic_carbon_gkg.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE", Descr = "Soil organic carbon in g/kg.";
+	}
+
+	container Roads: Descr = "OpenStreetMap, Geofabrik extract of Suriname: the roads of the types that the model uses, in UTM 21N, written as the shapefile that demo/Present/accessibility.dms reads."
+	{
+		container osm: StorageName = "=Parameters/DownloadDir + '/osm/suriname-latest.osm.pbf'", StorageType = "gdal.vect", StorageReadOnly = "True"
+		{
+			unit<uint32> lines
+			{
+				attribute<wgs84>  geometry (arc);
+				attribute<string> highway;
+			}
+		}
+		unit<uint8> ModelTypes: nrofrows = 16, Descr = "The highway types that demo/Present/accessibility.dms selects; the others, such as track and path, are left out to keep the file small."
+		{
+			attribute<string> name: ['bridleway', 'cycleway', 'footway', 'living_street', 'pedestrian', 'primary', 'primary_link', 'residential', 'road', 'secondary', 'secondary_link', 'service', 'steps', 'tertiary', 'tertiary_link', 'unclassified'];
+		}
+		unit<uint32> roads := select_with_org_rel(IsDefined(rlookup(osm/lines/highway, ModelTypes/name))), StorageName = "=Parameters/DataDir + '/OSM/osm_suriname_utm.shp'", StorageType = "gdalwrite.vect"
+		{
+			attribute<utm21>  geometry (arc) := convert(osm/lines/geometry[org_rel], utm21);
+			attribute<string> highway        := osm/lines/highway[org_rel];
+		}
+	}
+}

@@ -23,43 +23,55 @@ container high_population
 				: value(   0, dollar_ha));
 
 		attribute<dollar_ha> neighbourhood (Geography/Suriname250mGrid) :=  
-			  float32(2.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
+			  float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
-			+ float32(1.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
-			+ float32(1.5) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
-			  float32(2.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
-			+ float32(2.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
+			  float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
-			+ float32(0.5) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
-			+ float32(-1.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
-			+ float32(2.5) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 			
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 
 			  float32(0.0) * value(100,dollar_ha_degree) * Present/physical/slope 
 			+ float32(0.0) * value(  1, dollar_ha_m)   * Present/physical/elevation
-			+ float32(2.0) * (Classifications/soiltypes/total/agricultural_scattered[Present/physical/soil] * 500[dollar_ha]);
+			+ float32(0.0) * (Classifications/soiltypes/total/agricultural_scattered[Present/physical/soil] * 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
-			  float32(-1.0) *  (500[dollar_ha] * float32(Present/material/gold == TRUE))
-			+ float32(-1.0) *  (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
-			+ float32(0.0) *  (500[dollar_ha] * float32(Present/material/timber == TRUE));
+			  float32(0.0) *  (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(0.0) *  (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
+			+ float32(0.0) *  (500[dollar_ha] * float32(Present/material/timber == TRUE))
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 		
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
 			  float32(0.0) *  (value(1000, dollar_ha) * float32(Present/policy/protected == TRUE));
@@ -77,45 +89,57 @@ container high_population
 
 		attribute<dollar_ha> neighbourhood (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
-			+ float32(2.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
-			+ float32(-1.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
-			+ float32(0.2) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
-			+ float32(-2.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
-			+ float32(2.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
-			+ float32(1.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
-			+ float32(0.2) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
-			+ float32(-2.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
-			  float32(0.5) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
-			+ float32(0.3) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
-			+ float32(2.5) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
-			+ float32(2.5) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
-			+ float32(1.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
-			+ float32(1.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
+			  float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(0.7) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 			
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 
-			  float32(-1.0) * value(500,dollar_ha_degree) * Present/physical/slope 
+			  float32(0.0) * value(500,dollar_ha_degree) * Present/physical/slope 
 			+ float32(0.0) * value(  1, dollar_ha_m)   * Present/physical/elevation
-			+ float32(1.0) * (Classifications/soiltypes/total/builtup[Present/physical/soil] * 500[dollar_ha]); 
+			+ float32(0.0) * (Classifications/soiltypes/total/builtup[Present/physical/soil] * 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
-			  float32(0.7) *  (500[dollar_ha] * float32(Present/material/gold == TRUE))
-			+ float32(0.2) *  (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
-			+ float32(0.5) *  (500[dollar_ha] * float32(Present/material/timber == TRUE));
+			  float32(0.0) *  (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(0.0) *  (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
+			+ float32(0.0) *  (500[dollar_ha] * float32(Present/material/timber == TRUE))
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 		
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
-			  float32(-2.0) *  (value(1000, dollar_ha) * float32(Present/policy/protected == TRUE));
+			  float32(0.0) *  (value(1000, dollar_ha) * float32(Present/policy/protected == TRUE));
 
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLandUse + neighbourhood + accessibility + physical + material + policy;
 	}
@@ -130,44 +154,56 @@ container high_population
 
 		attribute<dollar_ha> neighbourhood (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
-			+ float32(2.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
-			+ float32(2.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(2.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
-			+ float32(2.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
-			  float32(2.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
-			+ float32(2.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
-			+ float32(1.5) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
-			+ float32(0.5) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
+			  float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 
-			  float32(-2.0) * value(500,dollar_ha_degree) * Present/physical/slope 
-			+ float32(-2.0) * value(  1, dollar_ha_m)   * Present/physical/elevation
-			+ float32(2.0) * (Classifications/soiltypes/total/agricultural_large_scale[Present/physical/soil]* 500[dollar_ha]);
+			  float32(0.0) * value(500,dollar_ha_degree) * Present/physical/slope 
+			+ float32(0.0) * value(  1, dollar_ha_m)   * Present/physical/elevation
+			+ float32(0.0) * (Classifications/soiltypes/total/agricultural_large_scale[Present/physical/soil]* 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
-			  float32(-2.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
-			+ float32(-2.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
-			+ float32(-2.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
+			  float32(0.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE))
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 			
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
-			  float32(-2.0) * (value(1000, dollar_ha) * float32(Present/policy/protected == TRUE));
+			  float32(0.0) * (value(1000, dollar_ha) * float32(Present/policy/protected == TRUE));
 
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLandUse + neighbourhood + accessibility + physical + material + policy;
 	}
@@ -182,7 +218,7 @@ container high_population
 
 		attribute<dollar_ha> neighbourhood (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
-			+ float32(-2.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
@@ -190,13 +226,16 @@ container high_population
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
-			+ float32(-2.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
 			  float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
@@ -206,17 +245,26 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * value(250,dollar_ha_degree) * Present/physical/slope 
 			+ float32(0.0) * value(  1, dollar_ha_m)     * Present/physical/elevation
-			+ float32(0.0) * (Classifications/soiltypes/total/agricultural_small_scale[Present/physical/soil] * 500[dollar_ha]);
+			+ float32(0.0) * (Classifications/soiltypes/total/agricultural_small_scale[Present/physical/soil] * 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
 			  float32(0.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
 			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
-			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE))
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 			
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) := 
 			  float32(0.0) * (value(1000, dollar_ha) * float32(Present/policy/protected == TRUE));
@@ -235,40 +283,52 @@ container high_population
 		attribute<dollar_ha> neighbourhood (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
-			+ float32(0.8) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
-			+ float32(1.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(1.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
-			+ float32(0.2) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
-			+ float32(1.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];	
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
-			  float32(1.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
-			+ float32(0.7) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
+			  float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 
-			  float32(-1.0) * value(1000,dollar_ha_degree) * Present/physical/slope 
-			+ float32(-1.0) * value(  10, dollar_ha_m)   * Present/physical/elevation
-			+ float32(2.0) * (Classifications/soiltypes/total/agricultural_wet[Present/physical/soil] * 500[dollar_ha]);
+			  float32(0.0) * value(1000,dollar_ha_degree) * Present/physical/slope 
+			+ float32(0.0) * value(  10, dollar_ha_m)   * Present/physical/elevation
+			+ float32(0.0) * (Classifications/soiltypes/total/agricultural_wet[Present/physical/soil] * 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
 			  float32(0.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
 			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
-			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE))
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 			
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
 			 float32(0.0) * (value(1000, dollar_ha) * float32(Present/policy/protected == TRUE));
@@ -286,41 +346,53 @@ container high_population
 
 		attribute<dollar_ha> neighbourhood (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
-			+ float32(-2.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
-			+ float32(2.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
-			+ float32(-1.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(-2.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
-			+ float32(-1.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_small_scale * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
-		      float32(2.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
-			+ float32(2.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
+		      float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
-			+ float32(1.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) :=  
-			  float32(1.0) * value( 50,dollar_ha_degree) * Present/physical/slope 
-			+ float32(1.0) * value(  1, dollar_ha_m)   * Present/physical/elevation
-			+ float32(2.0) * (Classifications/soiltypes/total/forest[Present/physical/soil] * 500[dollar_ha]);
+			  float32(0.0) * value( 50,dollar_ha_degree) * Present/physical/slope 
+			+ float32(0.0) * value(  1, dollar_ha_m)   * Present/physical/elevation
+			+ float32(0.0) * (Classifications/soiltypes/total/forest[Present/physical/soil] * 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
 			  float32(0.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
 			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
-			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE))
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
 			 float32(0.0) * value(1000, dollar_ha) * float32(Present/policy/protected == TRUE);
@@ -352,7 +424,10 @@ container high_population
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
 			  float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
@@ -362,17 +437,26 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * value( 50,dollar_ha_degree) * Present/physical/slope 
 			+ float32(0.0) * value(  1, dollar_ha_m)     * Present/physical/elevation
-			+ float32(0.0) * (Classifications/soiltypes/total/swamp_savanna_forest[Present/physical/soil] * 500[dollar_ha]);
+			+ float32(0.0) * (Classifications/soiltypes/total/swamp_savanna_forest[Present/physical/soil] * 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
 			  float32(0.0) * 500[dollar_ha] * float32(Present/material/gold == TRUE)
 			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/bauxite == TRUE)
-			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/timber == TRUE);
+			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/timber == TRUE)
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
 			 float32(0.0) * value(1000, dollar_ha) * float32(Present/policy/protected == TRUE);
@@ -389,14 +473,14 @@ container high_population
 				: value(   0, dollar_ha));
 
 		attribute<dollar_ha> neighbourhood (Geography/Suriname250mGrid) :=  
-			  float32(0.5) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
-			+ float32(1.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
+			  float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_scattered * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/builtup * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_large_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_small_scale * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/forest * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.5) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/swamp_savanna_forest * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km1/open_area * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_scattered * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/builtup * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_large_scale * 500[dollar_ha]
@@ -404,30 +488,42 @@ container high_population
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/agricultural_wet * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/forest * 500[dollar_ha]
 			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/swamp_savanna_forest * 500[dollar_ha]
-			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha];
+			+ float32(0.0) * DistanceDecay/LandUse/pot_km5/open_area * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km1 * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/forest_loss_km5 * 500[dollar_ha]
+			+ float32(0.0) * Present/LandUse/builtup_share * 500[dollar_ha];
 
 		attribute<dollar_ha> accessibility (Geography/Suriname250mGrid) := 
 			  float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_major, 0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/River_minor, 0[dollar_ha]))
-			+ float32(1.5) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
-			+ float32(0.5) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
-			+ float32(1.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
-			+ float32(0.5) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
-			+ float32(1.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
-			+ float32(2.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]));
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_major,  0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Road_minor,  0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Town,        0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 
-			  float32(2.0) * value( 50,dollar_ha_degree) * Present/physical/slope 
+			  float32(0.0) * value( 50,dollar_ha_degree) * Present/physical/slope 
 			+ float32(0.0) * value(  1, dollar_ha_m)   * Present/physical/elevation
-			+ float32(1.0) * (Classifications/soiltypes/total/open_area[Present/physical/soil] * 500[dollar_ha]);
+			+ float32(0.0) * (Classifications/soiltypes/total/open_area[Present/physical/soil] * 500[dollar_ha])
+			+ float32(0.0) * min_elem(value(500, dollar_ha_m) * Present/physical/flood_depth, 500[dollar_ha])
+			+ float32(0.0) * Present/physical/clay_share * 500[dollar_ha]
+			+ float32(0.0) * Present/physical/sand_share * 500[dollar_ha]
+			+ float32(0.0) * value(100, dollar_ha) * max_elem(Present/physical/soil_ph - 4f, 0f)
+			+ float32(0.0) * value(5, dollar_ha) * Present/physical/organic_carbon
+			+ float32(0.0) * Present/physical/surface_water_share * 500[dollar_ha];
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
-			  float32(3.0) * 500[dollar_ha] * float32(Present/material/gold == TRUE)
-			+ float32(1.5) * 500[dollar_ha] * float32(Present/material/bauxite == TRUE)
-			+ float32(0.5) * 500[dollar_ha] * float32(Present/material/timber == TRUE);
+			  float32(0.0) * 500[dollar_ha] * float32(Present/material/gold == TRUE)
+			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/bauxite == TRUE)
+			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/timber == TRUE)
+			+ float32(0.0) * Present/material/mining_scars * 500[dollar_ha]
+			+ float32(0.0) * DistanceDecay/Change/mining_scars_km5 * 500[dollar_ha];
 
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
-			 float32(-1.0) * value(1000, dollar_ha) * float32(Present/policy/protected == TRUE);
+			 float32(0.0) * value(1000, dollar_ha) * float32(Present/policy/protected == TRUE);
 
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLanduse + neighbourhood + accessibility + physical + material + policy;
 	}

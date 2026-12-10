@@ -10,9 +10,11 @@
 
 container LandUse
 {
-	attribute<Classifications/LU/luModel>      model       (Geography/Suriname250mGrid) := preparation/agr_veg_sea/LandUse, Descr = "The current land use: the agricultural land-use map, completed with the vegetation map, gold mining, built-up area from roads, rivers and villages.";
+	attribute<Classifications/LU/luModel>      model       (Geography/Suriname250mGrid) := preparation/landcover_2023/LandUse, Descr = "The land use of the start year 2023: the land cover map of 2023 with the mining scars, completed with the map of 2010 for what the land cover map does not distinguish.";
+	attribute<Classifications/LU/luModel>      model_2010  (Geography/Suriname250mGrid) := preparation/agr_veg_sea/LandUse, Descr = "The land use of 2010, from which the start year takes what the land cover map does not distinguish: the agricultural land-use map, completed with the vegetation map, gold mining, built-up area from roads, rivers and villages.";
 	attribute<Classifications/LU/MainClasses>  main_class  (Geography/Suriname250mGrid) := Classifications/LU/luModel/MainClass_rel[model];
 	attribute<Classifications/LU/luEndogenous> endogenous  (Geography/Suriname250mGrid) := rlookup(model, Classifications/LU/luEndogenous/org_rel);
+	attribute<ratio>                           builtup_share (Geography/Suriname250mGrid) := value(min_elem(float32(sources/ghsl_builtup/builtup_m2_2020) + (float32(sources/ghsl_builtup/builtup_m2_2025) - float32(sources/ghsl_builtup/builtup_m2_2020)) * float32(/ModelParameters/Advanced/StartYear - 2020[YearRange]) / 5f, float32(Geography/CellArea / 1[luHa]) * 10000f) / (float32(Geography/CellArea / 1[luHa]) * 10000f), ratio), Descr = "Share of the cell covered by buildings in the start year, interpolated between GHSL 2020 and 2025.";
 
 	container sources: IsHidden = "True"
 	{
@@ -50,6 +52,35 @@ container LandUse
 		,	StorageReadOnly = "True"
 		{
 			attribute<geography/SurinameCoord> geometry (poly);
+		}
+
+		container landcover_2023: Descr = "Esri/Impact Observatory 10 m Annual Land Use Land Cover, 2023: per cell the percentage of each class. Written by cfg/prepare_data.dms."
+		{
+			attribute<uint8> water              (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/landcover_2023_water.tif",              StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> trees              (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/landcover_2023_trees.tif",              StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> flooded_vegetation (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/landcover_2023_flooded_vegetation.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> crops              (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/landcover_2023_crops.tif",              StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> built_area         (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/landcover_2023_built_area.tif",         StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> bare_ground        (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/landcover_2023_bare_ground.tif",        StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> rangeland          (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/landcover_2023_rangeland.tif",          StorageType = "gdal.grid", StorageReadOnly = "True";
+		}
+		container forest_loss: Descr = "Hansen Global Forest Change v1.12: per cell the percentage of the tree cover that was lost, by period. Written by cfg/prepare_data.dms."
+		{
+			attribute<uint8> forest_loss_2001_2010 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/forest_loss_2001_2010.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> forest_loss_2011_2023 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/forest_loss_2011_2023.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> forest_loss_2024 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/forest_loss_2024.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "Observed change after the start year.";
+		}
+		container ghsl_builtup: Descr = "GHSL GHS-BUILT-S R2023A: built-up surface in m2 per cell. 2025 is a projection of the source. Written by cfg/prepare_data.dms."
+		{
+			attribute<uint16> builtup_m2_2000 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/builtup_m2_2000.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint16> builtup_m2_2010 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/builtup_m2_2010.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint16> builtup_m2_2020 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/builtup_m2_2020.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint16> builtup_m2_2025 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/Factor/builtup_m2_2025.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+		}
+		container mining_scars: Descr = "Amazon Mining Watch: per cell the percentage with a mining scar, by the year in which the scar was first seen. Written by cfg/prepare_data.dms."
+		{
+			attribute<uint8> until_2023 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/mining_scars_until_2023.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
+			attribute<uint8> after_2023 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/mining_scars_after_2023.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "Seen in 2024 up to the third quarter of 2026: observed change after the start year.";
 		}
 	}
 	container preparation: IsHidden = "True"
@@ -193,6 +224,55 @@ container LandUse
 				!Geography/Suriname250mGrid/isSuriname && !isDefined(poly2grid(Reference/coastline/geometry, Geography/Suriname250mGrid))
 					? Classifications/LU/luModel/V/water
 					: agr_veg_river_vil_no_other/LandUse;
+		}
+
+		container landcover_2023: Descr = "The land use of the start year 2023: the map of 2010 updated with the change that the land cover map of 2023 and the mining scars show. The land cover map does not distinguish the types of agriculture, nor shifting cultivation, savanna forest or swamp forest under trees, so these keep their type of 2010."
+		{
+			unit<uint8> Classes: nrofrows = 7, Descr = "The classes of the land cover map."
+			{
+				attribute<string> name: ['water', 'trees', 'flooded_vegetation', 'crops', 'built_area', 'bare_ground', 'rangeland'];
+				container V := for_each_nedv(name, string(id(.)) + '[..]', void, .);
+			}
+			attribute<uint32>  total_share (Geography/Suriname250mGrid) := ='add(' + AsItemList('uint32(sources/landcover_2023/' + Classes/name + ')') + ')', Descr = "0 where the land cover map has no data, at the east edge of the grid.";
+			attribute<Classes> dominant    (Geography/Suriname250mGrid) := ='total_share > 0 ? argmax(' + AsItemList('sources/landcover_2023/' + Classes/name) + ')[Classes] : (0 / 0)[Classes]';
+
+			attribute<Classifications/LU/luModel> lu_2010     (Geography/Suriname250mGrid) := agr_veg_sea/LandUse;
+			attribute<bool>                       is_agr_2010 (Geography/Suriname250mGrid) := Classifications/LU/luModel/MainClass_rel[lu_2010] == Classifications/LU/MainClasses/V/agriculture;
+			attribute<bool>                       is_nat_2010 (Geography/Suriname250mGrid) := lu_2010 == Classifications/LU/luModel/V/swamp_savanna_forest;
+
+			unit<uint8> AgrTypes := select_with_org_rel(Classifications/LU/luModel/MainClass_rel == Classifications/LU/MainClasses/V/agriculture)
+			{
+				attribute<string> name := Classifications/LU/luModel/name[org_rel];
+			}
+			container AgrPotentials :=
+				for_each_nedv(
+					  AgrTypes/name
+					, 'potential(float32(lu_2010 == Classifications/LU/luModel/V/' + AgrTypes/name + '), Geography/DistMatrices/p5000m/PotRange/RelWeightSqrt)'
+					, Geography/Suriname250mGrid
+					, float32
+				), Descr = "Per type of agriculture its weighted share within 5 km in 2010.";
+			attribute<float32>                    agr_potential (Geography/Suriname250mGrid) := ='max_elem(' + AsItemList('AgrPotentials/' + AgrTypes/name) + ')';
+			attribute<Classifications/LU/luModel> agr_nearby    (Geography/Suriname250mGrid) := ='agr_potential > 0f ? AgrTypes/org_rel[argmax(' + AsItemList('AgrPotentials/' + AgrTypes/name) + ')[AgrTypes]] : Classifications/LU/luModel/V/agricultural_small_scale'
+			,	Descr = "The type of agriculture that dominated within 5 km in 2010; small-scale where there was none.";
+
+			attribute<bool> is_built   (Geography/Suriname250mGrid) := sources/landcover_2023/built_area >= /ModelParameters/Advanced/BuiltAreaMinPercentage;
+			attribute<bool> is_mining  (Geography/Suriname250mGrid) := sources/mining_scars/until_2023 >= /ModelParameters/Advanced/MiningScarMinPercentage;
+			attribute<bool> is_village (Geography/Suriname250mGrid) := accessibility/preparation/village_ul/IsVillage || accessibility/preparation/village_large/IsVillage;
+
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				  !Geography/Suriname250mGrid/isSuriname || !IsDefined(dominant) || lu_2010 == Classifications/LU/luModel/V/foreign ? lu_2010
+				: is_village || is_built                                         ? Classifications/LU/luModel/V/builtup
+				: is_mining                                                      ? Classifications/LU/luModel/V/open_area
+				: lu_2010 == Classifications/LU/luModel/V/water                  ? lu_2010
+				: dominant == Classes/V/built_area                               ? Classifications/LU/luModel/V/builtup
+				: dominant == Classes/V/bare_ground                              ? Classifications/LU/luModel/V/open_area
+				: dominant == Classes/V/water                                    ? Classifications/LU/luModel/V/water
+				: dominant == Classes/V/crops                                    ? (is_agr_2010 ? lu_2010 : agr_nearby)
+				: dominant == Classes/V/trees                                    ? (lu_2010 == Classifications/LU/luModel/V/builtup ? Classifications/LU/luModel/V/forest : lu_2010)
+				: is_agr_2010 || is_nat_2010                                     ? lu_2010
+				: dominant == Classes/V/flooded_vegetation                       ? Classifications/LU/luModel/V/swamp_savanna_forest
+				:                                                                  Classifications/LU/luModel/V/open_area
+			,	Descr = "Under trees a cell keeps its type of 2010, except builtup that is no longer built up, which becomes forest. Flooded vegetation and rangeland keep agriculture and swamp and savanna forest of 2010; otherwise flooded vegetation becomes swamp and savanna forest and rangeland open area. Water of 2010 stays water: the land cover map sees parts of the Brokopondo reservoir and of the rivers as trees or flooded vegetation.";
 		}
 	}
 

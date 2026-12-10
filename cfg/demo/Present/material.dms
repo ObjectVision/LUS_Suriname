@@ -54,4 +54,5 @@ container material
 	attribute<Classifications/YesNo> bauxite (Geography/Suriname250mGrid) := preparation/mining/bauxite;
 	attribute<Classifications/YesNo> gold    (Geography/Suriname250mGrid) := preparation/mining/gold;
 	attribute<Classifications/YesNo> timber  (Geography/Suriname250mGrid) := preparation/timber;
+	attribute<ratio>                 mining_scars (Geography/Suriname250mGrid) := value(float32(LandUse/sources/mining_scars/until_2023) / 100f, ratio), Descr = "Share of the cell with a mining scar seen up to and including 2023 (Amazon Mining Watch).";
 }

@@ -142,6 +142,7 @@ container Classifications: Using = "Units"
 			attribute<string> Label: DialogType = "LabelText", ['other','builtup','agriculture','forest','open area','water','foreign'];
 			attribute<string> Name:  ['other','builtup','agriculture','forest','open_area','water','foreign'];
 			attribute<uint32> BrushColor: DialogType = "BrushColor", [rgb(255,255,255),rgb(200,0,0),rgb(0,255,0),rgb(40,60,0),rgb(255,255,128),rgb(0,0,255),rgb(230,230,230)];
+			container V := for_each_nedv(Name, string(id(.)) + '[..]', void, .);
 		}
 		unit<uint8> luEndogenous := select_with_org_rel(luModel/IsEndogenous)
 		{

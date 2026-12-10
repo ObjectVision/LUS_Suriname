@@ -1,13 +1,15 @@
 # Land Use Scanner Suriname
 
-A land use model of Suriname, made with the Land Use Scanner in GeoDMS. It allocates the land use of 2025 on a grid of 250 m, starting from the land use map of 2010, for two scenarios: `high_population` and `high_population_new_infrastructure`, which adds a proposed road and land cleared for mining. The model was first built for policy work in Suriname and is now used for teaching, next to the [Land Use Scanner demo](https://github.com/ObjectVision/LandUseModelling/wiki/Land-Use-Scanner---demo-version) of the Netherlands. The method is described on the [LandUseModelling wiki](https://github.com/ObjectVision/LandUseModelling/wiki).
+A land use model of Suriname, made with the Land Use Scanner in GeoDMS. It allocates the land use of 2050 on a grid of 250 m, starting from the land use of 2023, for two scenarios: `high_population` and `high_population_new_infrastructure`, which adds a proposed road and land cleared for mining. The model was first built for policy work in Suriname and is now used for teaching, next to the [Land Use Scanner demo](https://github.com/ObjectVision/LandUseModelling/wiki/Land-Use-Scanner---demo-version) of the Netherlands. The method is described on the [LandUseModelling wiki](https://github.com/ObjectVision/LandUseModelling/wiki).
 
 ## Get it running
 
 1. Install GeoDMS 17.1 or later, as described in [Module 0 of the GeoDMS Academy](https://github.com/ObjectVision/GeoDMS_Academy/wiki/Module-0,-Install-GeoDMS-GUI-and-setup-a-configuration).
 2. [Download the model as a zip file](https://github.com/ObjectVision/LUS_Suriname/archive/refs/heads/main.zip) and unzip it in a project folder, such as `D:\prj\LUS_Suriname`. All data is in the folder `data`.
 3. Open `cfg/demo.dms` in the GeoDMS GUI.
-4. In the TreeView, go to `Simulations/high_population/Results/Discrete/LandUse` and open the map `Model`. The model calculates what it needs and shows the land use per cell in 2025.
+4. In the TreeView, go to `Simulations/high_population/Results/Discrete/LandUse` and open the map `Model`. The model calculates what it needs and shows the land use per cell in 2050.
+
+The model comes with an empty set of suitability weights: every weight is 0 except that of the current land use of each type. This is the starting point of the assignment, in which students choose the weights themselves. With the empty set many cells have the same suitability, for instance all cells of shifting cultivation, and where the model has to choose between them the map can show straight lines; they disappear once other factors get a weight.
 
 The continuous allocation gives per cell the hectares of each land use type, in `Results/Continuous/LandUse/Endogenous`. Its map `Predominant` shows only the type with the largest share in each cell. Types that spread thinly over many cells, such as builtup and small-scale agriculture, therefore hardly show on that map, although their total area meets the claim.
 
@@ -16,12 +18,16 @@ The continuous allocation gives per cell the hectares of each land use type, in 
 | Item | In the model |
 |---|---|
 | Area and grid | Suriname, in a grid of 250 m |
-| Period | From 2010, the year of the land use map, to 2025 |
+| Period | From 2023, the year of the land use map, to 2050 |
 | Allocation | Continuous and discrete, both available for every scenario |
 | Land use types allocated by the model | Agricultural scattered, builtup, agricultural large-scale, agricultural small-scale, agricultural wet, forest, swamp and savanna forest, open area |
 | Land use types read from a map | Water and foreign territory |
-| Suitability factors | Current land use, neighbourhood, accessibility, physical factors (slope, elevation, soil), materials (gold, bauxite, timber) and protected areas |
+| Suitability factors | Current land use; neighbourhood, including recent forest loss and built-up share; accessibility, including population within 10 km; physical factors (slope, elevation, soil type, clay, sand, pH, organic carbon, flood depth, surface water); materials (gold, bauxite, timber, mining scars); and protected areas. All weights are 0 except that of the current land use of the type itself, so that a student starts from an empty set |
 | Scenarios | `high_population` and `high_population_new_infrastructure` |
+
+## Data
+
+The land use of 2023 is the map of 2010 updated with the change that the Esri land cover map of 2023 and the mining scars of Amazon Mining Watch show; how is described in `Present/LandUse/preparation/landcover_2023`. The maps added in 2026 are made by `cfg/prepare_data.dms` from global sources, clipped to the model grid. `data/SOURCES.md` lists each source with its licence and the attribution it asks for. Running `prepare_data.dms` needs GeoDMS 20.31 or later and the original downloads; the model itself runs on GeoDMS 17.1 or later.
 
 ## Settings
 

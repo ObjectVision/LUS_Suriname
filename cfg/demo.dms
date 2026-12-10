@@ -29,14 +29,16 @@ container LUS_Suriname: IntegrityCheck = "GeoDmsMajorVersionNumber() > 17 || (Ge
 	{
 		container Advanced: IsHidden = "True"
 		{
-			parameter<YearRange>  StartYear              := 2010[YearRange], Descr = "The year of the current land use and of the population with which the claims start; a year in the sheet Population of LUS_Suriname_claims.xlsx.";
-			parameter<YearRange>  ModelYear              := 2025[YearRange], IntegrityCheck = "ModelYear > StartYear", Descr = "The year to simulate; a year in the sheet Population of LUS_Suriname_claims.xlsx.";
+			parameter<YearRange>  StartYear              := 2023[YearRange], Descr = "The year of the current land use and of the population with which the claims start; a year in the sheet Population of LUS_Suriname_claims.xlsx.";
+			parameter<YearRange>  ModelYear              := 2050[YearRange], IntegrityCheck = "ModelYear > StartYear", Descr = "The year to simulate; a year in the sheet Population of LUS_Suriname_claims.xlsx.";
 			parameter<IterRange>  NrOfIterations         := 200[IterRange], Descr = "Number of balancing iterations of the continuous allocation. The loop always runs all of them, because GeoDMS does not use the stop criterion in the iteration template, so this number decides how closely the claims are met.";
 			parameter<float32>    OverrelaxationFactor   := 1.9f, Descr = "Power on the correction of the balancing factors per iteration. 1 is formula (6b') of Hilferink & Rietveld (1999). A value between 1 and 2 finds the same solution in fewer iterations; 2 or more can make the balancing diverge.";
 			parameter<luHa>       MaxTotalDeviation      := 100[luHa], Descr = "The last iteration of the continuous allocation counts as converged if the total deviation of the claims is below this value.";
 			parameter<ha_dollar>  BetaFactor             := 0.002[ha_dollar], Descr = "The scaling parameter beta of the continuous allocation: a high value gives a sharp pattern, a low value spreads each land-use type over more cells.";
 			parameter<ratio>      ResidualClaimMargin    := 0.05[ratio], Descr = "Forest and swamp & savanna forest take the land that the other types do not claim. In the discrete allocation their claims may deviate by this share, so that a feasible solution exists.";
 			parameter<uint32>     RandomSeed             := 0, Descr = "Seed of the random order in which the discrete allocation visits cells with equal suitability.";
+			parameter<uint8>      BuiltAreaMinPercentage  := 30b, Descr = "In the land use of the start year a cell is builtup if built-up area covers at least this percentage of it (Esri land cover 2023). With the class with the largest share instead, suburbs with gardens become trees.";
+			parameter<uint8>      MiningScarMinPercentage := 50b, Descr = "In the land use of the start year a cell is open area if mining scars cover at least this percentage of it (Amazon Mining Watch).";
 
 			unit<uint8> Scenarios: nrofrows = 2
 			{

@@ -35,4 +35,11 @@ container DistanceDecay
 			attribute<Classifications/LU/luEndogenous> MaxPotential (Geography/Suriname250mGrid) := ='argmax(' + AsItemList(Classifications/LU/luEndogenous/Name) + ')[Classifications/LU/luEndogenous]';
 		}
 	}
+	container Change: Descr = "Recent change nearby: the deforestation front and the mining."
+	{
+		attribute<ratio> forest_loss       (Geography/Suriname250mGrid) := value(float32(Present/LandUse/sources/forest_loss/forest_loss_2011_2023) / 100f, ratio), Descr = "Share of the cell where tree cover was lost in 2011-2023.";
+		attribute<ratio> forest_loss_km1   (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname ? potential(forest_loss, Geography/DistMatrices/p1000m/PotRange/RelWeightSqrt) : (0 / 0)[ratio], Descr = "Weighted share of forest loss in 2011-2023 within 1 km.";
+		attribute<ratio> forest_loss_km5   (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname ? potential(forest_loss, Geography/DistMatrices/p5000m/PotRange/RelWeightSqrt) : (0 / 0)[ratio], Descr = "Weighted share of forest loss in 2011-2023 within 5 km.";
+		attribute<ratio> mining_scars_km5  (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname ? potential(Present/material/mining_scars, Geography/DistMatrices/p5000m/PotRange/RelWeightSqrt) : (0 / 0)[ratio], Descr = "Weighted share of mining scars up to 2023 within 5 km.";
+	}
 }

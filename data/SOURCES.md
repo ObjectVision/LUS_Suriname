@@ -1,0 +1,19 @@
+# Sources of the data
+
+The maps listed here were made by `cfg/prepare_data.dms` from the original downloads and are on the model grid: UTM zone 21N (EPSG:32621), 250 m, 1990 columns by 2025 rows. A source in latitude and longitude is sampled at 25 points per cell (every 50 m), so the value of a cell is the mean or share over those points. To make them again, put the downloads in `%LocalDataDir%/LUS_Suriname/downloads` and run `prepare_data.dms` with GeoDMS 20.31 or later. The model itself also runs on GeoDMS 17.1.
+
+The other files in `data` come from the first version of the model (2012); their source is described in the configuration where they are read.
+
+| Files | Source | Licence and attribution | What the map holds |
+|---|---|---|---|
+| `LandUse/landcover_2023_*.tif` | Impact Observatory, Microsoft and Esri, 10 m Annual Land Use Land Cover v02, 2023, tile 21N, via the [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02) | CC BY 4.0. "Esri Land Cover, Impact Observatory, Microsoft and Esri" | Per land cover class the percentage of the cell. The tile ends at 54° W, so the last 3.6 km at the east edge of the grid, in French Guiana, have no data |
+| `LandUse/mining_scars_until_2023.tif`, `mining_scars_after_2023.tif` | Earth Genome, [Amazon Mining Watch](https://amazonminingwatch.org), mining scar masks of the Amazon basin, via [Source Cooperative](https://source.coop/earthgenome/amazon-mining-watch) | CC BY 4.0. "Amazon Mining Watch, Earth Genome" | Percentage of the cell with a mining scar, seen up to and including 2023, and seen from 2024 up to the third quarter of 2026 |
+| `Factor/forest_loss_*.tif` | Hansen et al. (2013), [Global Forest Change](https://glad.earthengine.app/view/global-forest-change) 2000–2024 v1.12, lossyear, tile 10N 060W | CC BY 4.0. "Hansen/UMD/Google/USGS/NASA" | Percentage of the cell where tree cover was lost, in 2001–2010, 2011–2023 and 2024 |
+| `Factor/builtup_m2_*.tif` | European Commission, JRC, [GHSL](https://human-settlement.emergency.copernicus.eu) GHS-BUILT-S R2023A, 3 arc seconds, tile R9 C13 | Free reuse with attribution. "European Commission, Joint Research Centre, GHSL" | Built-up surface in m² per cell in 2000, 2010, 2020 and 2025; 2025 is a projection of the source |
+| `Factor/population_*.tif` | European Commission, JRC, GHSL GHS-POP R2023A, 3 arc seconds, tile R9 C13 | Free reuse with attribution. "European Commission, Joint Research Centre, GHSL" | Inhabitants per cell in 2020 and 2025; 2025 is a projection of the source |
+| `Factor/flood_depth_rp100_cm.tif` | European Commission, JRC, [CEMS-GloFAS river flood hazard maps](https://data.jrc.ec.europa.eu/dataset/jrc-floods-floodmapgl_rp100y-tif) v2.1, return period 100 years, tile N10 W60 | CC BY 4.0. "European Commission, Joint Research Centre" | Mean water depth in cm of a river flood that occurs once in 100 years |
+| `Factor/surface_water_occurrence.tif` | Pekel et al. (2016), JRC [Global Surface Water](https://global-surface-water.appspot.com) v1.4, occurrence 1984–2021, tile 60W 10N | Free use with attribution. "EC JRC/Google" | Percentage of the observations in which the cell was water |
+| `Factor/soil_*.tif` | ISRIC, [SoilGrids 2.0](https://soilgrids.org), 5 to 15 cm, mean, via the WCS service at 0.002° | CC BY 4.0. "ISRIC World Soil Information" | Percentage clay and sand, pH in water times 10, organic carbon in g per kg; 0 where SoilGrids has no data, in water areas |
+| `OSM/osm_suriname_utm.*` | © OpenStreetMap contributors, Geofabrik extract of Suriname, December 2026 | ODbL 1.0. "© OpenStreetMap contributors" | The roads of the highway types that the model uses |
+
+The population in `Demand/LUS_Suriname_claims.xlsx` is from the UN World Population Prospects 2024 (United Nations, Department of Economic and Social Affairs, Population Division), licence CC BY 3.0 IGO.
