@@ -1,23 +1,67 @@
-//**********************************************************************************************************************************************************************************************
-//**                                                                                                                                                                                          **
-//**                                                Configuration written for Suriname Land Use Modelling project, 2012                                                                       **
-//**                                                                                                                                                                                          **
-//**********************************************************************************************************************************************************************************************
-//**                                                                                                                                                                                          **
-//**                                              This is the root configuration file with references to other configuration files                                                            **
-//**                                                                                                                                                                                          **
-//**********************************************************************************************************************************************************************************************
+// /////////////////////////////////////////////////////////////////////////////////////////////////
+//                                                                                                //
+//                 Configuration Land Use Scanner Suriname - Student Edition                      //
+//                          using GeoDMS version 17.1 or newer                                    //
+//                                                                                                //
+//              Written for the Suriname Land Use Modelling project, 2012                         //
+//                                                                                                //
+//                            Vrije Universiteit Amsterdam                                        //
+//                                   Object Vision                                                //
+//                                                                                                //
+// /////////////////////////////////////////////////////////////////////////////////////////////////
+//                                                                                                //
+// This is the base file for the configuration                                                    //
+//                                                                                                //
+// Using include-statements, this file refers to the dms-files with:                              //
+// - Units                                                                            (Units.dms) //
+// - Geography                                                                    (Geography.dms) //
+// - Classifications                                                        (Classifications.dms) //
+// - Current land use, physical, material, accessibility, policy and distance decay (Present.dms) //
+// - Components for determining future land use                          (ScenarioComponents.dms) //
+// - Simulations of future land use                                             (Simulations.dms) //
+// - Allocation procedures (continuous and discrete)                              (Templates.dms) //
+//                                                                                                //
+// /////////////////////////////////////////////////////////////////////////////////////////////////
 
-container LUS_Suriname
+container LUS_Suriname: IntegrityCheck = "GeoDmsMajorVersionNumber() > 17 || (GeoDmsMajorVersionNumber() == 17 && GeoDmsMinorVersionNumber() >= 1)", Descr = "LUS Suriname needs GeoDMS 17.1 or later."
 {
+	container ModelParameters: Using = "Units"
+	{
+		container Advanced: IsHidden = "True"
+		{
+			parameter<YearRange>  StartYear              := 2010[YearRange], Descr = "The year of the current land use and of the population with which the claims start; a year in the sheet Population of LUS_Suriname_claims.xlsx.";
+			parameter<YearRange>  ModelYear              := 2025[YearRange], IntegrityCheck = "ModelYear > StartYear", Descr = "The year to simulate; a year in the sheet Population of LUS_Suriname_claims.xlsx.";
+			parameter<IterRange>  NrOfIterations         := 200[IterRange], Descr = "Number of balancing iterations of the continuous allocation. The loop always runs all of them, because GeoDMS does not use the stop criterion in the iteration template, so this number decides how closely the claims are met.";
+			parameter<float32>    OverrelaxationFactor   := 1.9f, Descr = "Power on the correction of the balancing factors per iteration. 1 is formula (6b') of Hilferink & Rietveld (1999). A value between 1 and 2 finds the same solution in fewer iterations; 2 or more can make the balancing diverge.";
+			parameter<luHa>       MaxTotalDeviation      := 100[luHa], Descr = "The last iteration of the continuous allocation counts as converged if the total deviation of the claims is below this value.";
+			parameter<ha_dollar>  BetaFactor             := 0.002[ha_dollar], Descr = "The scaling parameter beta of the continuous allocation: a high value gives a sharp pattern, a low value spreads each land-use type over more cells.";
+			parameter<ratio>      ResidualClaimMargin    := 0.05[ratio], Descr = "Forest and swamp & savanna forest take the land that the other types do not claim. In the discrete allocation their claims may deviate by this share, so that a feasible solution exists.";
+			parameter<uint32>     RandomSeed             := 0, Descr = "Seed of the random order in which the discrete allocation visits cells with equal suitability.";
+
+			unit<uint8> Scenarios: nrofrows = 2
+			{
+				attribute<string> name: ['high_population','high_population_new_infrastructure'];
+			}
+		}
+	}
+
 	#include <Units.dms>
 	#include <Geography.dms>
 	#include <Classifications.dms>
-	
+
 	#include <Present.dms>
 	#include <ScenarioComponents.dms>
 	#include <Simulations.dms>
-	
+
 	#include <Templates.dms>
+
+	container Final_Results: IsHidden = "True"
+	{
+		attribute<Classifications/LU/luModel> high_population_Discr                    (Geography/Suriname250mGrid) := Simulations/high_population/Results/Discrete/LandUse/Model;
+		attribute<Classifications/LU/luModel> high_population_Cont                     (Geography/Suriname250mGrid) := Simulations/high_population/Results/Continuous/LandUse/Predominant;
+		attribute<Classifications/LU/luModel> high_population_new_infrastructure_Discr (Geography/Suriname250mGrid) := Simulations/high_population_new_infrastructure/Results/Discrete/LandUse/Model;
+		attribute<Classifications/LU/luModel> high_population_new_infrastructure_Cont  (Geography/Suriname250mGrid) := Simulations/high_population_new_infrastructure/Results/Continuous/LandUse/Predominant;
+	}
+
 	#include <ExportSettings.dms>
 }

@@ -1,105 +1,129 @@
-// //////////////////////////////////////////////////////////////////////////////////////
-//                              Configuration Land Use Scanner 4.56                    //
-//                                                                                     //
-//                                         RPB / VU                                    //
-//                             (with help of Object Vision)                            //
-//                          (adapted by VU / Object Vision)                            //
-//                                                                                     //
-//                                      December 2003                                  //
-//                                                                                     //
-// //////////////////////////////////////////////////////////////////////////////////////
-//                                                                                     // 
-// This configurationfile contains several evaluation indicators for simulation results//
-//                                                                                     //
-// //////////////////////////////////////////////////////////////////////////////////////
+//**********************************************************************************************************************************************************************************************
+//**                                                                                                                                                                                          **
+//**                                                Configuration written for Suriname Land Use Modelling project, 2012                                                                       **
+//**                                                                                                                                                                                          **
+//**********************************************************************************************************************************************************************************************
+//**                                                                                                                                                                                          **
+//**                                  Evaluation of a simulation: claim realisation, maps of change and comparison with the other scenarios                                                   **
+//**                                                                                                                                                                                          **
+//**********************************************************************************************************************************************************************************************
 
-container evaluation
+container Evaluation: Descr = "Indicators to evaluate the result of this scenario."
 {
-	container CurrentLanduseTotaal :=
+	container Total: Descr = "Hectares per land-use type for the whole of Suriname: now, claimed and allocated."
+	{
+		container CurrentLanduse :=
 			for_each_nedv(
-				 Classifications/LU/luEndogenous/label
-				,'sum(Present/LandUse/model == '+Classifications/LU/luEndogenous/org_rel+'
-					? 6.25[luHa]
-					: 0[luHa])'
-				,void
-				,luHa
-			),	Descr = "Total current landuse",	isHidden = "True";
+				  Classifications/LU/luEndogenous/Name
+				, 'sum(orgLanduse/' + Classifications/LU/luEndogenous/Name + ')'
+				, void
+				, luHa
+			), Descr = "The present area.";
 
-	container AllocatedLandUseTotaal
-	:	Descr = "Total allocated landuse"
-	,	isHidden = "True"
-	,	Expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",'sum(LandUse/model == value(' + Classifications/LU/luEndogenous/id_str + ',Classifications/LU/luEndogenous)"
-					"? value(6.25, luHa) "
-					": value(0, luHa)"
-				")'"
-				",void, luHa"
-			")";
+		container TotalDemand :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'sum(CaseData/TotalPeriodClaims/' + Classifications/LU/luEndogenous/Name + ')'
+				, void
+				, luHa
+			), Descr = "The claim in ModelYear.";
 
-	container HuidigGrondgebruik
-	:	Expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",'Present/LandUse/per_type/' + Classifications/LU/luEndogenous/label"
-				",Geography/Suriname250mGrid "
-				",Classifications/YesNo"
-			")";
+		container AllocatedLanduse_Continuous :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'sum(Continuous/LandUse/Endogenous/' + Classifications/LU/luEndogenous/Name + ')'
+				, void
+				, luHa
+			), Descr = "The area after the continuous allocation.";
 
-	container ToekomstigGrondgebruik
-	:	Expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",'results/LandUse/per_type/' + Classifications/LU/luEndogenous/label"
-				",Geography/Suriname250mGrid "
-				",Classifications/YesNo"
-			")";
+		container AllocatedLanduse_Discrete :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'float32(sum(uint32(Discrete/LandUse/Endogenous == ' + string(id(Classifications/LU/luEndogenous)) + '[Classifications/LU/luEndogenous]))) * Geography/CellArea'
+				, void
+				, luHa
+			), Descr = "The area after the discrete allocation.";
 
-	container HuidigEnToekomstigGrondgebruik
-	:	Expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",  'HuidigGrondgebruik/' + Classifications/LU/luEndogenous/label + '"
-				" && ToekomstigGrondgebruik/' + Classifications/LU/luEndogenous/label"
-				",Geography/Suriname250mGrid "
-				",Classifications/YesNo"
-			")";
+		container DemandRealisation_Continuous :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'AllocatedLanduse_Continuous/' + Classifications/LU/luEndogenous/Name + ' / TotalDemand/' + Classifications/LU/luEndogenous/Name
+				, void
+				, ratio
+			), Descr = "The share of the claim that the continuous allocation realises; 1 means the claim is met.";
 
-	container BijKaarten
-	:	Descr = "Kaarten die aangeven welke LandUse klassen zijn verschenen"
-	,	Expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",'Present/LandUse/endogenous <> value(' + Classifications/LU/luEndogenous/id_str + ',Classifications/LU/luEndogenous)"
-				" && LandUse/endogenous == value(' + Classifications/LU/luEndogenous/id_str + ',Classifications/LU/luEndogenous)'"
-				",Geography/Suriname250mGrid "
-				",Classifications/YesNoGreen"
-			")";
+		container DemandRealisation_Discrete :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'AllocatedLanduse_Discrete/' + Classifications/LU/luEndogenous/Name + ' / TotalDemand/' + Classifications/LU/luEndogenous/Name
+				, void
+				, ratio
+			), Descr = "The share of the claim that the discrete allocation realises. Forest and swamp & savanna forest may deviate by ResidualClaimMargin.";
+	}
 
-	container AfKaarten
-	:	Descr = "Kaarten die aangeven welke LandUse klassen zijn verdwenen"
-	,	Expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",'Present/LandUse/endogenous == value(' + Classifications/LU/luEndogenous/id_str + ',Classifications/LU/luEndogenous)"
-				" && LandUse/endogenous <> value(' + Classifications/LU/luEndogenous/id_str + ',Classifications/LU/luEndogenous)'"
-				",Geography/Suriname250mGrid"
-				",Classifications/YesNoRed"
-			")";
+	container Local: Descr = "Maps of the change between now and the result."
+	{
+		container DifferenceMaps :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'Continuous/LandUse/Endogenous/' + Classifications/LU/luEndogenous/Name + ' - orgLanduse/' + Classifications/LU/luEndogenous/Name
+				, Geography/Suriname250mGrid
+				, luHaDiff
+			), Descr = "Hectares in the continuous allocation minus hectares now.";
 
-	container CombiKaarten
-	:	Descr = "Kaarten die aangeven welke LandUse klassen zijn verschenen of verdwenen"
-	,	Expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",'switch("
-					" case(IsDefined(CaseData/allocate_discrete/d_alloc/landuse_grid) &&  HuidigGrondgebruik/' + Classifications/LU/luEndogenous/label + ' && !ToekomstigGrondgebruik/' + Classifications/LU/luEndogenous/label + ',3[Classifications/AfBij])"
-					",case(IsDefined(CaseData/allocate_discrete/d_alloc/landuse_grid) && !HuidigGrondgebruik/' + Classifications/LU/luEndogenous/label + ' &&  ToekomstigGrondgebruik/' + Classifications/LU/luEndogenous/label + ',2[Classifications/AfBij])"
-					",case(IsDefined(CaseData/allocate_discrete/d_alloc/landuse_grid) &&  HuidigGrondgebruik/' + Classifications/LU/luEndogenous/label + ' &&  ToekomstigGrondgebruik/' + Classifications/LU/luEndogenous/label + ',1[Classifications/AfBij])"
-					",0[Classifications/AfBij]"
-				" )'"
-				",Geography/Suriname250mGrid "
-				",Classifications/AfBij"
-			")";
+		container CurrentLanduse :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'Present/LandUse/per_type/' + Classifications/LU/luEndogenous/Name
+				, Geography/Suriname250mGrid
+				, Classifications/YesNo
+			), Descr = "Where each land-use type is now.";
+
+		container FutureLanduse :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'Discrete/LandUse/per_type/' + Classifications/LU/luEndogenous/Name
+				, Geography/Suriname250mGrid
+				, Classifications/YesNo
+			), Descr = "Where each land-use type is after the discrete allocation.";
+
+		container GainMaps :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, '!CurrentLanduse/' + Classifications/LU/luEndogenous/Name + ' && FutureLanduse/' + Classifications/LU/luEndogenous/Name
+				, Geography/Suriname250mGrid
+				, Classifications/YesNoGreen
+			), Descr = "Where each land-use type appears.";
+
+		container LossMaps :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'CurrentLanduse/' + Classifications/LU/luEndogenous/Name + ' && !FutureLanduse/' + Classifications/LU/luEndogenous/Name
+				, Geography/Suriname250mGrid
+				, Classifications/YesNoRed
+			), Descr = "Where each land-use type disappears.";
+
+		container ChangeMaps :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'IsDefined(Discrete/LandUse/Endogenous)
+					? (CurrentLanduse/' + Classifications/LU/luEndogenous/Name + '
+						? (FutureLanduse/' + Classifications/LU/luEndogenous/Name + ' ? 1[Classifications/ChangeClasses] : 3[Classifications/ChangeClasses])
+						: (FutureLanduse/' + Classifications/LU/luEndogenous/Name + ' ? 2[Classifications/ChangeClasses] : 0[Classifications/ChangeClasses]))
+					: 0[Classifications/ChangeClasses]'
+				, Geography/Suriname250mGrid
+				, Classifications/ChangeClasses
+			), Descr = "Per land-use type where it stays, appears or disappears in the discrete allocation.";
+
+		unit<uint8> OtherScenarios := select_with_org_rel(/ModelParameters/Advanced/Scenarios/name != ScenarioName)
+		{
+			attribute<string> name := /ModelParameters/Advanced/Scenarios/name[org_rel];
+		}
+
+		container DifferenceMaps_between_scenarios :=
+			for_each_ne(
+				  'compare_with_' + OtherScenarios/name
+				, 'Templates/CompareWith_T(' + quote(OtherScenarios/name) + ')'
+			), Descr = "Per other scenario, where each land-use type differs between the discrete result of this scenario and that of the other scenario.";
+	}
 }

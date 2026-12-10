@@ -4,9 +4,10 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                           configuration file with configuration of materials used as suitability factors                                                                 **
+//**                                                Configuration file with mining and timber concessions as suitability factors                                                              **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
+
 container material
 {
 	container sources: IsHidden = "True"
@@ -19,7 +20,7 @@ container material
 		{
 			attribute<geography/SurinameCoord>        geometry (polygon): StorageName = "%ProjDir%/data/factor/mining_utm.shp";
 			attribute<uint32>                         DN;
-			attribute<Classifications/mining_classes> type: expr = "rlookup(DN, Classifications/mining_classes/EK)", DisableStorage = "True";
+			attribute<Classifications/mining_classes> type := rlookup(DN, Classifications/mining_classes/code_source);
 		}
 
 		unit<uint32> timber
@@ -30,28 +31,27 @@ container material
 		{
 			attribute<geography/SurinameCoord> geometry (polygon): StorageName = "%ProjDir%/data/factor/timber.shp";
 		}
-
 	}
-	container preperation: IsHidden = "True"
+	container preparation: IsHidden = "True"
 	{
-		container mining: FreeData = "True"
+		container mining: Descr = "Mining areas; the outlines that the source does not classify become bauxite or gold, whichever is nearer."
 		{
-			attribute<mining_classes> type          (Geography/Suriname250mGrid): expr = "sources/mining/type[poly2grid(sources/mining/geometry,Geography/Suriname250mGrid)]";
+			attribute<Classifications/mining_classes> type (Geography/Suriname250mGrid) := sources/mining/type[poly2grid(sources/mining/geometry, Geography/Suriname250mGrid)];
 
-			attribute<bool> bauxiet_zonder_outlines (Geography/Suriname250mGrid): expr = "Geography/Suriname250mGrid/isSuriname && type == value(0, mining_classes)";
-			attribute<bool> goud_zonder_outlines    (Geography/Suriname250mGrid): expr = "Geography/Suriname250mGrid/isSuriname && (type == value(1, mining_classes) || type == value(2, mining_classes))";
+			attribute<bool>    bauxite_without_outlines (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname && type == 0[Classifications/mining_classes];
+			attribute<bool>    gold_without_outlines    (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname && (type == 1[Classifications/mining_classes] || type == 2[Classifications/mining_classes]);
 
-			attribute<float32> bauxiet_potential    (Geography/Suriname250mGrid): expr = "potential(float32(bauxiet_zonder_outlines), Geography/DistMatrices/p1000m/PotRange/RelWeightSqrt)";
-			attribute<float32> goud_potential       (Geography/Suriname250mGrid): expr = "potential(float32(goud_zonder_outlines)   , Geography/DistMatrices/p1000m/PotRange/RelWeightSqrt)";
-			attribute<bool>    wordtBauxiet         (Geography/Suriname250mGrid): expr = "bauxiet_potential > goud_potential";
+			attribute<float32> bauxite_potential        (Geography/Suriname250mGrid) := potential(float32(bauxite_without_outlines), Geography/DistMatrices/p1000m/PotRange/RelWeightSqrt);
+			attribute<float32> gold_potential           (Geography/Suriname250mGrid) := potential(float32(gold_without_outlines), Geography/DistMatrices/p1000m/PotRange/RelWeightSqrt);
+			attribute<bool>    becomes_bauxite          (Geography/Suriname250mGrid) := bauxite_potential > gold_potential;
+			attribute<bool>    becomes_gold             (Geography/Suriname250mGrid) := gold_potential > bauxite_potential, Descr = "An outline with no bauxite and no gold within 1 km, such as a long straight boundary line, becomes neither.";
 
-			attribute<bool>    bauxiet              (Geography/Suriname250mGrid): expr = "bauxiet_zonder_outlines || (type == value(3, mining_classes) && wordtBauxiet)";
-			attribute<bool>    goud                 (Geography/Suriname250mGrid): expr = "goud_zonder_outlines    || (type == value(3, mining_classes) && !wordtBauxiet)";
-
+			attribute<bool>    bauxite                  (Geography/Suriname250mGrid) := bauxite_without_outlines || (type == 3[Classifications/mining_classes] && becomes_bauxite);
+			attribute<bool>    gold                     (Geography/Suriname250mGrid) := gold_without_outlines || (type == 3[Classifications/mining_classes] && becomes_gold);
 		}
-		attribute<bool> Timber (Geography/Suriname250mGrid): expr = "Geography/Suriname250mGrid/isSuriname && IsDefined(Poly2Grid(sources/timber/geometry,Geography/Suriname250mGrid))";
+		attribute<bool> timber (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname && IsDefined(poly2grid(sources/timber/geometry, Geography/Suriname250mGrid));
 	}
-	attribute<Classifications/YesNo> bauxiet (Geography/Suriname250mGrid): expr = "preperation/mining/bauxiet";
-	attribute<Classifications/YesNo> goud    (Geography/Suriname250mGrid): expr = "preperation/mining/goud";
-	attribute<Classifications/YesNo> timber  (Geography/Suriname250mGrid): expr = "preperation/timber";
+	attribute<Classifications/YesNo> bauxite (Geography/Suriname250mGrid) := preparation/mining/bauxite;
+	attribute<Classifications/YesNo> gold    (Geography/Suriname250mGrid) := preparation/mining/gold;
+	attribute<Classifications/YesNo> timber  (Geography/Suriname250mGrid) := preparation/timber;
 }

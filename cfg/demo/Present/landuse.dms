@@ -4,19 +4,17 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                                  Landuse configuration file with configuration of base land use map                                                                      **
+//**                                                     Configuration file with the current land use                                                                                         **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
 container LandUse
 {
-	parameter<YearRange> RefJaar := value(2012, YearRange), isHidden = "True";
+	attribute<Classifications/LU/luModel>      model       (Geography/Suriname250mGrid) := preparation/agr_veg_sea/LandUse, Descr = "The current land use: the agricultural land-use map, completed with the vegetation map, gold mining, built-up area from roads, rivers and villages.";
+	attribute<Classifications/LU/MainClasses>  main_class  (Geography/Suriname250mGrid) := Classifications/LU/luModel/MainClass_rel[model];
+	attribute<Classifications/LU/luEndogenous> endogenous  (Geography/Suriname250mGrid) := rlookup(model, Classifications/LU/luEndogenous/org_rel);
 
-	attribute<Classifications/LU/luModel>      model        (Geography/Suriname250mGrid): expr = "preperation/agr_veg_sea/LandUse";
-	attribute<Classifications/LU/HoofdKlassen> hoofdklassen (Geography/Suriname250mGrid): expr = "Classifications/LU/luModel/Hoofdklassennr[model]";
-	attribute<Classifications/LU/luEndogenous> endogenous   (Geography/Suriname250mGrid): expr = "rlookup(Model, Classifications/LU/luEndogenous/nr_OrgEntity)";
-
-	container sources: isHidden = "True"
+	container sources: IsHidden = "True"
 	{
 		unit<uint32> agroland
 		:	StorageName     = "%ProjDir%/data/LandUse/agro_landuse.shp"
@@ -25,7 +23,7 @@ container LandUse
 		{
 			attribute<geography/SurinameCoord>           geometry (poly);
 			attribute<uint32>                            class;
-			attribute<Classifications/LU/AgrLanduseCode> type: expr = "rlookup(class, Classifications/LU/AgrLanduseCode/code_Source)", DisableStorage = "True";
+			attribute<Classifications/LU/AgrLanduseCode> type := rlookup(class, Classifications/LU/AgrLanduseCode/code_source);
 		}
 
 		unit<uint32> vegland
@@ -35,188 +33,174 @@ container LandUse
 		{
 			attribute<geography/SurinameCoord>           geometry (poly);
 			attribute<uint32>                            class;
-			attribute<Classifications/LU/VegLanduseCode> type: expr = "rlookup(class, Classifications/LU/VegLanduseCode/code_Source)", DisableStorage = "True";
+			attribute<Classifications/LU/VegLanduseCode> type := rlookup(class, Classifications/LU/VegLanduseCode/code_source);
 		}
 
 		unit<uint32> deforestation_gold_2000
 		:	StorageName     = "%ProjDir%/data/LandUse/deforestation_gold_2000_suriname.shp"
 		,	StorageType     = "gdal.vect"
 		,	StorageReadOnly = "True"
-		,	SyncMode        = "none"
 		{
-			attribute<geography/SurinameCoord>           geometry (poly);
+			attribute<geography/SurinameCoord> geometry (poly);
 		}
 
 		unit<uint32> deforestation_gold_2008
 		:	StorageName     = "%ProjDir%/data/LandUse/deforestation_gold_2008_suriname.shp"
 		,	StorageType     = "gdal.vect"
 		,	StorageReadOnly = "True"
-		,	SyncMode        = "none"
 		{
-			attribute<geography/SurinameCoord>           geometry (poly);
+			attribute<geography/SurinameCoord> geometry (poly);
 		}
 	}
-	container preperation: isHidden = "True"
+	container preparation: IsHidden = "True"
 	{
-		Container Grids // De vector data wordt hier vergrid
+		container Grids: Descr = "The vector data on the grid."
 		{
-			attribute<sources/agroland>                  agrolandnr (Geography/Suriname250mGrid): expr = "poly2grid(sources/agroland/geometry, Geography/Suriname250mGrid)";
-			attribute<Classifications/LU/AgrLanduseCode> agroland   (Geography/Suriname250mGrid): expr = "sources/agroland/type[agrolandnr]";
-			attribute<sources/vegland>                   veglandnr  (Geography/Suriname250mGrid): expr = "poly2grid(sources/vegland/geometry, Geography/Suriname250mGrid)";
-			attribute<Classifications/LU/VegLanduseCode> vegland    (Geography/Suriname250mGrid): expr = "sources/vegland/type[veglandnr]";
+			attribute<sources/agroland>                  agrolandnr (Geography/Suriname250mGrid) := poly2grid(sources/agroland/geometry, Geography/Suriname250mGrid);
+			attribute<Classifications/LU/AgrLanduseCode> agroland   (Geography/Suriname250mGrid) := sources/agroland/type[agrolandnr];
+			attribute<sources/vegland>                   veglandnr  (Geography/Suriname250mGrid) := poly2grid(sources/vegland/geometry, Geography/Suriname250mGrid);
+			attribute<Classifications/LU/VegLanduseCode> vegland    (Geography/Suriname250mGrid) := sources/vegland/type[veglandnr];
 		}
-		Container refills // in de gedigitaliseerde grids worden bepaalde patronen heringevuld
+		container refills: Descr = "Corrections of patterns in the digitised agricultural map."
 		{
-			// twee klassen worden ingesteld op undefined
-			attribute<Classifications/LU/AgrLanduseCode> agroland (Geography/Suriname250mGrid): expr =
-				"Potentials/OutlinesRemoved == 1[Classifications/LU/AgrLanduseCode] || Potentials/OutlinesRemoved == 5[Classifications/LU/AgrLanduseCode]" 
-					"? (0 /0)[Classifications/LU/AgrLanduseCode]"
-					": Potentials/OutlinesRemoved";
+			attribute<Classifications/LU/AgrLanduseCode> agroland (Geography/Suriname250mGrid) :=
+				Potentials/OutlinesRemoved == Classifications/LU/AgrLanduseCode/V/Other_not_in_source || Potentials/OutlinesRemoved == Classifications/LU/AgrLanduseCode/V/Residential_area
+					? (0 / 0)[Classifications/LU/AgrLanduseCode]
+					: Potentials/OutlinesRemoved
+			,	Descr = "Two classes are set to undefined, so that the vegetation map fills them.";
 
-			Container NaarGemechaniseerdeRijstCultuur
+			container ToMechanisedRiceCultivation: Descr = "Subsistence farms near mechanised rice cultivation become mechanised rice cultivation."
 			{
-				attribute<float32> resistance (Geography/Suriname250mGrid): expr =
-					"Grids/agroland == 9[classifications/LU/AgrLanduseCode]"
-						"? float32(1)"
-						": Grids/agroland == 3[classifications/LU/AgrLanduseCode]"
-							"? float32(0)"
-							": float32(1000000)";
-				unit<uint32> DestDomain: expr = "Subset(grids/agroland == 3[classifications/LU/AgrLanduseCode])";
-				attribute<float32> DistTo (Geography/Suriname250mGrid): expr = 
-					"griddist(resistance, DestDomain/nr_OrgEntity, const(0, DestDomain, float32)) + value(0, float32)", FreeData = "False"; // de + 0 is een tijdelijke oplossing om te zorgen dat het item in de CalcCache kan worden opgeslagen
-				attribute<Classifications/LU/AgrLanduseCode> agroland (Geography/Suriname250mGrid): expr = 
-					"DistTo < float32(6.33) && grids/agroland == 9[Classifications/LU/AgrLanduseCode]"
-						"? 3[Classifications/LU/AgrLanduseCode]"
-						": grids/agroland";
+				attribute<float32> resistance (Geography/Suriname250mGrid) :=
+					Grids/agroland == Classifications/LU/AgrLanduseCode/V/Subsistence_farms
+						? 1f
+						: Grids/agroland == Classifications/LU/AgrLanduseCode/V/Mechanised_rice_cultivation
+							? 0f
+							: 1000000f;
+				unit<uint32> DestDomain := select_with_org_rel(Grids/agroland == Classifications/LU/AgrLanduseCode/V/Mechanised_rice_cultivation);
+				attribute<float32> DistTo (Geography/Suriname250mGrid) := griddist(resistance, DestDomain/org_rel, const(0f, DestDomain, float32));
+				attribute<Classifications/LU/AgrLanduseCode> agroland (Geography/Suriname250mGrid) :=
+					DistTo < 6.33f && Grids/agroland == Classifications/LU/AgrLanduseCode/V/Subsistence_farms
+						? Classifications/LU/AgrLanduseCode/V/Mechanised_rice_cultivation
+						: Grids/agroland;
 			}
-			
-			Container NaarAquaCultuur
-			{
-				unit<uint32>               districts:                                     expr = "district(NaarGemechaniseerdeRijstCultuur/agroland)";
-				attribute<districts>       districtnr       (Geography/Suriname250mGrid): expr = "districts/districts[id(Geography/Suriname250mGrid)]";
-				attribute<uniquedistricts> uniquedistrictnr (Geography/Suriname250mGrid): expr = "rlookup(districtnr, uniquedistricts/values)";
-				
-				unit<uint32> uniquedistricts: expr = "unique(districtnr)"
-				{
-					attribute<uint32> count: expr = "pcount(uniquedistrictnr)";
-				}
 
-				attribute<Classifications/LU/AgrLanduseCode> agroland (Geography/Suriname250mGrid): expr =
-					"districtnr = 148 "
-						"? 6[Classifications/LU/AgrLanduseCode]"
-						": NaarGemechaniseerdeRijstCultuur/agroland"
-				,	IntegrityCheck = "uniquedistricts/count[148] == 352"; // Om te checken dat de data niet veranderd is
+			container ToAquaculture: Descr = "One contiguous area of agricultural land becomes aquaculture."
+			{
+				unit<uint32> AgroDistricts := district(ToMechanisedRiceCultivation/agroland);
+				attribute<AgroDistricts> districtnr (Geography/Suriname250mGrid) := AgroDistricts/districts;
+				attribute<uint32>        count      (AgroDistricts)              := pcount(districtnr);
+
+				attribute<Classifications/LU/AgrLanduseCode> agroland (Geography/Suriname250mGrid) :=
+					districtnr == 148[AgroDistricts]
+						? Classifications/LU/AgrLanduseCode/V/Aquaculture
+						: ToMechanisedRiceCultivation/agroland
+				,	IntegrityCheck = "count[148[AgroDistricts]] == 352", Descr = "The check fails if the area that becomes aquaculture is no longer district 148 with 352 cells, for instance after a change in the source data.";
 			}
-			Container Potentials: expr =
-				"for_each_nedv("
-					"  Classifications/LU/AgrLanduseCode/Name"
-					", 'potential(float32(NaarAquaCultuur/agroland == ' + string(id(Classifications/LU/AgrLanduseCode)) + '[Classifications/LU/AgrLanduseCode]), Geography/DistMatrices/p1000m/PotRange/RelWeightSqrt)'"
-					", Geography/Suriname250mGrid"
-					", float32"
-				")"
+			container Potentials :=
+				for_each_nedv(
+					  Classifications/LU/AgrLanduseCode/Name
+					, id(Classifications/LU/AgrLanduseCode) == Classifications/LU/AgrLanduseCode/V/Other
+						? 'const(0f, Geography/Suriname250mGrid)'
+						: 'potential(float32(ToAquaculture/agroland == ' + string(id(Classifications/LU/AgrLanduseCode)) + '[Classifications/LU/AgrLanduseCode]), Geography/DistMatrices/p1000m/PotRange/RelWeightSqrt)'
+					, Geography/Suriname250mGrid
+					, float32
+				), Descr = "Cells of the class Other are outlines of polygons; they get the class that dominates within 1 km, Other itself not counted."
 			{
-				attribute<uint32> ArgMax (Geography/Suriname250mGrid): expr = "='argmax(' + AsItemList('Potentials/'+Classifications/LU/AgrLanduseCode/Name) + ')'";
+				attribute<uint32> ArgMax (Geography/Suriname250mGrid) := ='argmax(' + AsItemList('Potentials/' + Classifications/LU/AgrLanduseCode/Name) + ')';
 
-				attribute<Classifications/LU/AgrLanduseCode> OutlinesRemoved (Geography/Suriname250mGrid): expr =
-					"='NaarAquaCultuur/agroland == 0[Classifications/LU/AgrLanduseCode]"
-						"? ArgMax[Classifications/LU/AgrLanduseCode]"
-						": NaarAquaCultuur/agroland'";
+				attribute<Classifications/LU/AgrLanduseCode> OutlinesRemoved (Geography/Suriname250mGrid) :=
+					ToAquaculture/agroland == Classifications/LU/AgrLanduseCode/V/Other
+						? ArgMax[Classifications/LU/AgrLanduseCode]
+						: ToAquaculture/agroland;
 			}
 		}
-		container agro_ingevuld_met_vegland // de undefined cellen van agroland worden ingevuld met de vegland kaart
+		container agro_filled_with_vegland: Descr = "The undefined cells of the agricultural map get the land use of the vegetation map."
 		{
-			attribute<Classifications/LU/luModel> vegland  (Geography/Suriname250mGrid): expr = "Classifications/LU/VegLanduseCode/LuModelnr[Grids/vegland]";
-			attribute<Classifications/LU/luModel> agroland (Geography/Suriname250mGrid): expr = "Classifications/LU/AgrLanduseCode/LuModelnr[refills/agroland]";
+			attribute<Classifications/LU/luModel> vegland  (Geography/Suriname250mGrid) := Classifications/LU/VegLanduseCode/luModel_rel[Grids/vegland];
+			attribute<Classifications/LU/luModel> agroland (Geography/Suriname250mGrid) := Classifications/LU/AgrLanduseCode/luModel_rel[refills/agroland];
 
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) := IsDefined(agroland) ? agroland : MakeDefined(vegland, classifications/LU/luModel/v/other);
+			attribute<Classifications/LU/luModel> LandUse  (Geography/Suriname250mGrid) := IsDefined(agroland) ? agroland : MakeDefined(vegland, Classifications/LU/luModel/V/other);
 		}
-		container agr_veg_met_open_area // de cellen uit de deforestation_gold_2000 en deforestation_gold_2008 kaart worden open gebied
+		container agr_veg_with_open_area: Descr = "The cells of the deforestation by gold mining in 2000 and 2008 become open area."
 		{
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid): expr =
-				"   IsDefined(poly2grid(sources/deforestation_gold_2000/geometry,Geography/Suriname250mGrid))"
-				"|| IsDefined(poly2grid(sources/deforestation_gold_2008/geometry,Geography/Suriname250mGrid))"
-					"? Classifications/LU/luModel/v/open_area"
-					": agro_ingevuld_met_vegland/landuse";
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				   IsDefined(poly2grid(sources/deforestation_gold_2000/geometry, Geography/Suriname250mGrid))
+				|| IsDefined(poly2grid(sources/deforestation_gold_2008/geometry, Geography/Suriname250mGrid))
+					? Classifications/LU/luModel/V/open_area
+					: agro_filled_with_vegland/LandUse;
+		}
+		container agr_veg_with_foreign: Descr = "The cells outside Suriname become foreign."
+		{
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				IsDefined(poly2grid(Present/Reference/admin_regions/geometry, Geography/Suriname250mGrid))
+					? agr_veg_with_open_area/LandUse
+					: Classifications/LU/luModel/V/foreign;
 		}
 
-		container agr_veg_met_buitenland // de cellen buiten Suriname worden ingesteld op buitenland
-		{
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid): expr =
-				"IsDefined(poly2grid(Present/Reference/admin_regions/geometry,Geography/Suriname250mGrid))"
-					"? agr_veg_met_open_area/landuse"
-					": Classifications/LU/luModel/v/foreign";
-		}
-		#include<builtup.dms>
-		container agr_veg_met_builtup_gebied // builtup gebied wordt ingevuld op basis van OSM data
-		{
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid): expr =
-				"builtup/Isbuiltup500m"
-					"? Classifications/LU/LuModel/v/builtup "
-					": agr_veg_met_buitenland/LandUse";
-		}
-		container agr_veg_river // gebieden die geklassificeerd zijn als overig waarin tenminste 1 cel rivier voorkomt worden ingevuld als rivier
-		{
-			attribute<bool> isRiverMajorGridCel (Geography/Suriname250mGrid): expr =
-				"isDefined("
-					"rlookup("
-						" id(Geography/Suriname250mGrid)"
-						",accessibility/preperation/DistGridLocationTo/river_major/pointset/gridnr"
-					")"
-				")";
+		#include <builtup.dms>
 
-			unit<uint32> DistrictLandUse: expr = "district(agr_veg_met_builtup_gebied/LandUse)"
+		container agr_veg_with_builtup_area: Descr = "Built-up area from the density of OpenStreetMap roads."
+		{
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				builtup/Isbuiltup500m
+					? Classifications/LU/luModel/V/builtup
+					: agr_veg_with_foreign/LandUse;
+		}
+		container agr_veg_river: Descr = "Areas of the class other with at least one cell of a major river become water."
+		{
+			attribute<bool> IsMajorRiverCell (Geography/Suriname250mGrid) := pcount(accessibility/preparation/DistGridLocationTo/river_major/pointset/gridnr) > 0;
+
+			unit<uint32> DistrictLandUse := district(agr_veg_with_builtup_area/LandUse)
 			{
-				attribute<Classifications/LU/luModel> LandUse:      expr = "modus(agr_veg_met_builtup_gebied/LandUse,   districts)";
-				attribute<bool>                       isRiverMajor: expr = "any(isRiverMajorGridCel, districts)";
+				attribute<Classifications/LU/luModel> LandUse      := modus(agr_veg_with_builtup_area/LandUse, districts);
+				attribute<bool>                       isRiverMajor := any(IsMajorRiverCell, districts);
 			}
-			attribute<bool> isRiverMajorDistrict (Geography/Suriname250mGrid): expr =
-				"DistrictLandUse/LandUse[DistrictLandUse/districts] == Classifications/LU/luModel/v/other && DistrictLandUse/isRiverMajor[DistrictLandUse/districts]";
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid): expr =
-				"isRiverMajorDistrict ? Classifications/LU/luModel/v/Water : agr_veg_met_builtup_gebied/LandUse ";
+			attribute<bool> isRiverMajorDistrict (Geography/Suriname250mGrid) :=
+				DistrictLandUse/LandUse[DistrictLandUse/districts] == Classifications/LU/luModel/V/other && DistrictLandUse/isRiverMajor[DistrictLandUse/districts];
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				isRiverMajorDistrict ? Classifications/LU/luModel/V/water : agr_veg_with_builtup_area/LandUse;
 		}
-		container agr_veg_river_village // normale en grote dorpen worden ingevuld met tenminste 1 cel builtup
+		container agr_veg_river_village: Descr = "Villages get at least one cell of built-up area."
 		{
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid): expr =
-				"(accessibility/preperation/village_ul/isDorp || accessibility/preperation/village_large/isDorp)"
-					"? Classifications/LU/luModel/v/builtup"
-					": agr_veg_river/LandUse";
-			attribute<Classifications/LU/luEndogenous> Endogenous (Geography/Suriname250mGrid): expr = "rlookup(LandUse, Classifications/LU/luEndogenous/nr_OrgEntity)";
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				accessibility/preparation/village_ul/IsVillage || accessibility/preparation/village_large/IsVillage
+					? Classifications/LU/luModel/V/builtup
+					: agr_veg_river/LandUse;
+			attribute<Classifications/LU/luEndogenous> Endogenous (Geography/Suriname250mGrid) := rlookup(LandUse, Classifications/LU/luEndogenous/org_rel);
 		}
-		container pot_km5: expr  =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				",'potential(float32(agr_veg_river_village/Endogenous == value('+ string(id(Classifications/LU/luEndogenous)) + ',Classifications/LU/luEndogenous)), Geography/DistMatrices/p5000m/PotRange/RelWeightSqrt)'"
-				",Geography/Suriname250mGrid"
-				",Units/ratio"
-			")"
+		container pot_km5 :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'potential(float32(agr_veg_river_village/Endogenous == ' + string(id(Classifications/LU/luEndogenous)) + '[Classifications/LU/luEndogenous]), Geography/DistMatrices/p5000m/PotRange/RelWeightSqrt)'
+				, Geography/Suriname250mGrid
+				, Units/ratio
+			)
 		{
-			attribute<Classifications/LU/luEndogenous> MaxPotential        (Geography/Suriname250mGrid): expr = "='argmax(' + AsItemList(Classifications/LU/luEndogenous/label) +')[Classifications/LU/luEndogenous]'";
-			attribute<Classifications/LU/luModel>      MaxPotentialLuModel (Geography/Suriname250mGrid): expr = "classifications/LU/luEndogenous/nr_OrgEntity[MaxPotential]";
+			attribute<Classifications/LU/luEndogenous> MaxPotential        (Geography/Suriname250mGrid) := ='argmax(' + AsItemList(Classifications/LU/luEndogenous/Name) + ')[Classifications/LU/luEndogenous]';
+			attribute<Classifications/LU/luModel>      MaxPotentialLuModel (Geography/Suriname250mGrid) := Classifications/LU/luEndogenous/org_rel[MaxPotential];
 		}
-		container agr_veg_river_vil_no_other // de cellen die nu nog op overig staan worden ingevuld op basis van de maximale potentiaal
+		container agr_veg_river_vil_no_other: Descr = "The cells that are still other get the endogenous type that dominates within 5 km."
 		{
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid): expr =
-				"agr_veg_river_village/LandUse == Classifications/LU/luModel/v/other"
-					"? pot_km5/MaxPotentialLuModel"
-					": agr_veg_river_village/LandUse";
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				agr_veg_river_village/LandUse == Classifications/LU/luModel/V/other
+					? pot_km5/MaxPotentialLuModel
+					: agr_veg_river_village/LandUse;
 		}
-		container agr_veg_sea // het buitenland voorzover dit zee betreft wordt ingevuld met zee
+		container agr_veg_sea: Descr = "The cells outside Suriname that are sea become water."
 		{
-			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid): expr =
-				"!Geography/Suriname250mGrid/isSuriname && !isDefined(poly2grid(Reference/kustlijn/geometry,Geography/Suriname250mGrid))"
-					"? classifications/LU/luModel/v/water "
-					": agr_veg_river_vil_no_other/LandUse"
-				, FreeData = "False";
-//			,	StorageName = "%LocalDataProjDir%/landuse_result.tif";
+			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
+				!Geography/Suriname250mGrid/isSuriname && !isDefined(poly2grid(Reference/coastline/geometry, Geography/Suriname250mGrid))
+					? Classifications/LU/luModel/V/water
+					: agr_veg_river_vil_no_other/LandUse;
 		}
 	}
 
-	container per_type: expr =
-			"for_each_nedv("
-				" Classifications/LU/luEndogenous/label"
-				", 'Present/LandUse/endogenous == value(' + Classifications/LU/luEndogenous/id_str + ',Classifications/LU/luEndogenous)'"
-				",Geography/Suriname250mGrid , Classifications/YesNo"
-			")";
+	container per_type :=
+		for_each_nedv(
+			  Classifications/LU/luEndogenous/Name
+			, 'Present/LandUse/endogenous == ' + string(id(Classifications/LU/luEndogenous)) + '[Classifications/LU/luEndogenous]'
+			, Geography/Suriname250mGrid
+			, Classifications/YesNo
+		), Descr = "Per endogenous land-use type the cells where it is now.";
 }
-
-

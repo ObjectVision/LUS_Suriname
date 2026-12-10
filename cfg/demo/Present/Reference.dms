@@ -13,31 +13,28 @@ container reference
 	unit<uint32> admin_regions
 	:	StorageName     = "%ProjDir%/data/Reference/Bestuursressorten.shp"
 	,	StorageReadOnly = "True"
+	,	Descr           = "The administrative regions (ressorts) of Suriname."
 	{
 		attribute<geography/SurinameCoord> geometry (poly);
-		attribute<units/m2>   opp_m2   := area(geometry, units/m2);
-		attribute<units/luHa> opp_ha   := opp_m2 / value(10000, units/m2 / units/luHa);
-		attribute<.>          grid (Geography/Suriname250mGrid):= poly2grid(geometry,Geography/Suriname250mGrid);
-		
-		unit<uint32> pointset := sequence2points(geometry);
-	}
-	
-	unit<uint32> admin_regions_detail 
-	:	StorageName     = "%ProjDir%/data/Reference/adm.shp"
-	,	StorageReadOnly = "True"
-	{
-		attribute<geography/SurinameCoord> geometry (poly);
-		attribute<units/m2>   opp_m2:  = area(geometry, units/m2);
-		attribute<units/luHa> opp_ha:  = opp_m2 / value(10000, units/m2 / units/luHa);
+		attribute<units/m2>                area_m2 := area(geometry, units/m2);
+		attribute<units/luHa>              area_ha := area_m2 / 10000[units/m2 / units/luHa];
 	}
 
-	unit<uint32> kustlijn
-	:	StorageName     = "%ProjDir%/data/Reference/waterland.shp"
+	unit<uint32> admin_regions_detail
+	:	StorageName     = "%ProjDir%/data/Reference/adm.shp"
 	,	StorageReadOnly = "True"
+	,	Descr           = "The administrative regions in more detail; they define which cells are in Suriname."
 	{
 		attribute<geography/SurinameCoord> geometry (poly);
-		unit<uint32> pointset := sequence2points(geometry);
+		attribute<units/m2>                area_m2 := area(geometry, units/m2);
+		attribute<units/luHa>              area_ha := area_m2 / 10000[units/m2 / units/luHa];
 	}
-	
-	#include<CountryBoundary.dms>
+
+	unit<uint32> coastline
+	:	StorageName     = "%ProjDir%/data/Reference/waterland.shp"
+	,	StorageReadOnly = "True"
+	,	Descr           = "Land and inland water; a cell outside Suriname and outside these polygons is sea."
+	{
+		attribute<geography/SurinameCoord> geometry (poly);
+	}
 }

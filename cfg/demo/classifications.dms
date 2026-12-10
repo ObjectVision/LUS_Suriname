@@ -1,6 +1,6 @@
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                                Configuration written for Suriname Land Use Modelling project, 2023                                                                       **
+//**                                                Configuration written for Suriname Land Use Modelling project, 2012                                                                       **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
@@ -12,175 +12,150 @@ container Classifications: Using = "Units"
 {
 	container LU
 	{
-		unit<uint8> AgrLanduseCode: nrofrows = 13
+		unit<uint8> AgrLanduseCode: nrofrows = 13, Descr = "Classes of the agricultural land-use map, with their code in the source and the land-use type of the model."
 		{
 			attribute<string> Label: DialogType = "LabelText",
 			[
-				'Overig',
-				'Overig',
-				'Landbouw/ Veeteeltbedrijven',
-				'Gemechaniseerde rijstcultuur',
-				'Oud gemechaniseerde rijstcultuur',
-				'Woongebied',
-				'Aquacultuur',
-				'Bevolkingslandbouw',
-				'Grasland',
-				'Zelfvoorzienende (marginaal) agrarische bedrijven',
-				'Tuinbedrijven',
-				'Ondernemingslandbouw (bananen)',
-				'Zwerflandbouw'
+				'Other',
+				'Other (not in source)',
+				'Livestock farms',
+				'Mechanised rice cultivation',
+				'Old mechanised rice cultivation',
+				'Residential area',
+				'Aquaculture',
+				'Smallholder agriculture',
+				'Grassland',
+				'Subsistence (marginal) farms',
+				'Horticulture',
+				'Plantation agriculture (bananas)',
+				'Shifting cultivation'
 			];
-			attribute<string> Name: DialogType = "LabelText",
+			attribute<string> Name:
 			[
-				'Overig',
-				'Overig',
-				'Landbouw_Veeteeltbedrijven',
-				'Gemechaniseerde_rijstcultuur',
-				'Oud_gemechaniseerde_rijstcultuur',
-				'Woongebied',
-				'Aquacultuur',
-				'Bevolkingslandbouw',
-				'Grasland',
-				'Zelfvoorzienende_marginaal_agrarische_bedrijven',
-				'Tuinbedrijven',
-				'Ondernemingslandbouw_bananen',
-				'Zwerflandbouw'
+				'Other',
+				'Other_not_in_source',
+				'Livestock_farms',
+				'Mechanised_rice_cultivation',
+				'Old_mechanised_rice_cultivation',
+				'Residential_area',
+				'Aquaculture',
+				'Smallholder_agriculture',
+				'Grassland',
+				'Subsistence_farms',
+				'Horticulture',
+				'Plantation_agriculture',
+				'Shifting_cultivation'
 			];
 
-			attribute<UInt32>  code_source: [0,0,55,2,189,255,249,246,56,8,253,251,62];
+			attribute<uint32>  code_source: [0,0,55,2,189,255,249,246,56,8,253,251,62];
 
-			attribute<UInt32> Color: DialogType = "BrushColor",
+			attribute<uint32> BrushColor: DialogType = "BrushColor",
 			[
 				rgb(200,200,200),rgb(200,200,200),rgb(  0,100,  0),rgb(255,128,153),rgb(255,128,  0),rgb(255,  0,  0),
 				rgb(  0,  0,255),rgb(153, 51,  0),rgb(  0,255,  0),rgb(155,204,  0),rgb(255,155,155),rgb(255,255,  0),
 				rgb(204,255,204)
 			];
-			attribute<luModel> luModelnr:
+			attribute<luModel> luModel_rel:
 			[
 				0,0,4,5,5,2,
 				5,4,4,4,3,3,
 				1
 			];
+
+			container V := for_each_nedv(Name, string(id(.)) + '[..]', void, .);
 		}
-		unit<uint8> VegLanduseCode: nrofrows = 16
+		unit<uint8> VegLanduseCode: nrofrows = 16, Descr = "Classes of the vegetation map, with their code in the source and the land-use type of the model."
 		{
-			parameter<uint32> nrAttr: expr = "6", isHidden = "True";
-			unit<UInt32> elements: expr = "Range(uint32, 0, nrAttr*#VegLanduseCode)", isHidden = "True"
+			parameter<uint32> nrAttr := 6;
+			unit<uint32> elements := range(uint32, 0, nrAttr * #VegLanduseCode)
 			{
-				attribute<String> Text: [ // @USERINPUT
-				//code_source, Label                                                      ,   R,    G,    B,  luModelnr
+				attribute<string> Text: [ // @USERINPUT
+				//code_source, Label                                                      ,   R,    G,    B,  luModel_rel
 					   '0','NoData'                                                       ,'255','255','255','0'
-					,  '6','Shifting_cultivation'                                         ,  '0','128','128','1'
+					,  '6','Shifting cultivation'                                         ,  '0','128','128','1'
 					,  '8','Mangrove / creek forest'                                      ,'192','220','192','6'
-					,  '9','Open To closed palm marsh forest'                             ,'165','202','240','7'
-					, '15','Tree_plantation'                                              ,'224', '32',  '0','3'
+					,  '9','Open to closed palm marsh forest'                             ,'165','202','240','7'
+					, '15','Tree plantation'                                              ,'224', '32',  '0','3'
 					, '55','Beach and littoral woodland'                                  ,'224','192',  '0','6'
 					, '62','Predominantly mesophytic high dryland forest'                 ,'192','224',  '0','6'
 					,'109','Savanna forest'                                               ,'160','160', '64','8'
 					,'164','High swamp forest'                                            ,'128','128','128','7'
-					,'190','Low to medium tall mesophytic forest, mainly on ferrote caps' ,'192','224','128','6'
+					,'190','Low to medium tall mesophytic forest, mainly on ferrite caps' ,'192','224','128','6'
 					,'233','Marsh forest / low, open scrub and liana forest'              , '32','160','192','7'
-					,'239','forest'                                                          , '40', '60',  '0','6'
-					,'240','landbouw kleinschalig',                                       '   0','255',  '0','4'
+					,'239','Forest'                                                       , '40', '60',  '0','6'
+					,'240','Small-scale agriculture'                                      ,  '0','255',  '0','4'
 					,'246','Mixed marsh forest and mesophytic high dryland forest'        ,'255','251','240','7'
 					,'247','Low swamp forest'                                             ,'160','160','164','7'
 					,'251','Grass-, fern- and peat swamp'                                 ,'255','255',  '0','7'
 				];
 			}
 
-			attribute<UInt32>  code_source: expr = " uint32(Elements/Text[value(uint32(id(VegLanduseCode)) * nrAttr + 0, elements)])";
-			attribute<String>  label:       expr = "        Elements/Text[value(uint32(id(VegLanduseCode)) * nrAttr + 1, elements)]", DialogType = "LabelText";
-			attribute<UInt32>  r:           expr = " uint32(Elements/Text[value(uint32(id(VegLanduseCode)) * nrAttr + 2, elements)])";
-			attribute<UInt32>  g:           expr = " uint32(Elements/Text[value(uint32(id(VegLanduseCode)) * nrAttr + 3, elements)])";
-			attribute<UInt32>  b:           expr = " uint32(Elements/Text[value(uint32(id(VegLanduseCode)) * nrAttr + 4, elements)])";
-			attribute<UInt32>  Color:       expr = "rgb(R,G,B)", DialogType = "BrushColor";
-			attribute<luModel> luModelnr:   expr = "  value(Elements/Text[value(uint32(id(VegLanduseCode)) * nrAttr + 5, elements)],luModel)";
+			attribute<uint32>  code_source := uint32(elements/Text[value(uint32(id(.)) * nrAttr + 0, elements)]);
+			attribute<string>  Label       := elements/Text[value(uint32(id(.)) * nrAttr + 1, elements)], DialogType = "LabelText";
+			attribute<uint32>  r           := uint32(elements/Text[value(uint32(id(.)) * nrAttr + 2, elements)]);
+			attribute<uint32>  g           := uint32(elements/Text[value(uint32(id(.)) * nrAttr + 3, elements)]);
+			attribute<uint32>  b           := uint32(elements/Text[value(uint32(id(.)) * nrAttr + 4, elements)]);
+			attribute<uint32>  BrushColor  := rgb(r, g, b), DialogType = "BrushColor";
+			attribute<luModel> luModel_rel := value(elements/Text[value(uint32(id(.)) * nrAttr + 5, elements)], luModel);
 		}
-		unit<uint8> luModel: nrofrows = 11, KeepData = "True"
+		unit<uint8> luModel: nrofrows = 11, Descr = "The land-use types of the model. The endogenous types are allocated, the others stay as they are."
 		{
-			parameter<uint32> nrAttr := 13, isHidden = "True";
-			unit<UInt32> elements: expr = "Range(uint32, 0, nrAttr*#.)", isHidden = "True"
+			parameter<uint32> nrAttr := 13;
+			unit<uint32> elements := range(uint32, 0, nrAttr * #luModel)
 			{
-				attribute<String> Text: [ // @USERINPUT
-				// label                          , name                          ,     r,    g,    b, rgrey, ggrey, bgrey, travelcostorg, travelcost, traveltime,IsEndogenous, HoofdKlasse
-				  'other'                         ,'overig'                       , '255','255','255', '255', '255', '255',       '99999',     '2',      '180',     'False',    '0'
-				 ,'agricultural scattered'        ,'agricultural_scattered'               , '204','255','204', '200', '200', '200',           '5',     '1',      '180',     'True',     '2'
-				 ,'builtup'                       ,'builtup'                      , '200',  '0',  '0', '100', '100', '100',           '1',     '0.05',    '45',     'True',     '1'
-				 ,'agricultural large-scale'      ,'agricultural_large_scale'        ,   '0','128',  '0', '200', '200', '200',          '10',     '0.05',   '200',     'True',     '2'
-				 ,'agricultural small-scale'      ,'agricultural_small_scale'        ,   '0','255',  '0', '200', '200', '200',          '20',     '0.05',   '240',     'True',     '2'
-				 ,'agricultural wet'              ,'agricultural_wet'                 , '168','168','255', '200', '200', '200',          '20',     '0.05',   '240',     'True',     '2'
-				 ,'forest'                        ,'forest'                          ,  '40', '60',  '0', '140', '140', '140',          '40',     '2',      '260',     'True',     '3'
-				 ,'swamp & savanna forest'        ,'swamp_savanna_forest'           , '192','224','128', '140', '140', '140',         '100',     '2',      '300',     'True',     '3'
-				 ,'open area'                     ,'open_area'                  , '255','255','128', '255', '255', '255',           '4',     '0.4',    '180',     'True',     '4'
-				 ,'water'                         ,'water'                        ,   '0',  '0','255', '255', '255', '255',          '40',     '0.2',    '240',     'False',    '5'
-				 ,'foreign'                       ,'buitenland'                   , '230','230','230', '255', '255', '255',       '99990',     '2',      '220',     'False',    '6'
+				attribute<string> Text: [ // @USERINPUT
+				// label                     , name                      ,     r,    g,    b, rgrey, ggrey, bgrey, travelcostorg, travelcost, traveltime, IsEndogenous, MainClass
+				  'other'                    ,'other'                    , '255','255','255', '255', '255', '255',       '99999',        '2',      '180',      'False',       '0'
+				 ,'agricultural scattered'   ,'agricultural_scattered'   , '204','255','204', '200', '200', '200',           '5',        '1',      '180',       'True',       '2'
+				 ,'builtup'                  ,'builtup'                  , '200',  '0',  '0', '100', '100', '100',           '1',     '0.05',       '45',       'True',       '1'
+				 ,'agricultural large-scale' ,'agricultural_large_scale' ,   '0','128',  '0', '200', '200', '200',          '10',     '0.05',      '200',       'True',       '2'
+				 ,'agricultural small-scale' ,'agricultural_small_scale' ,   '0','255',  '0', '200', '200', '200',          '20',     '0.05',      '240',       'True',       '2'
+				 ,'agricultural wet'         ,'agricultural_wet'         , '168','168','255', '200', '200', '200',          '20',     '0.05',      '240',       'True',       '2'
+				 ,'forest'                   ,'forest'                   ,  '40', '60',  '0', '140', '140', '140',          '40',        '2',      '260',       'True',       '3'
+				 ,'swamp & savanna forest'   ,'swamp_savanna_forest'     , '192','224','128', '140', '140', '140',         '100',        '2',      '300',       'True',       '3'
+				 ,'open area'                ,'open_area'                , '255','255','128', '255', '255', '255',           '4',      '0.4',      '180',       'True',       '4'
+				 ,'water'                    ,'water'                    ,   '0',  '0','255', '255', '255', '255',          '40',      '0.2',      '240',      'False',       '5'
+				 ,'foreign'                  ,'foreign'                  , '230','230','230', '255', '255', '255',       '99990',        '2',      '220',      'False',       '6'
 				];
 			}
 
-			attribute<string>       Label          :=        Elements/Text[value(uint32(id(luModel)) * nrAttr + 0, elements)], DialogType = "LabelText";
-			// attribute<string>       Name           :=        Elements/Text[value(uint32(id(luModel)) * nrAttr + 1, elements)];
-			attribute<string>       Name           := AsItemName(Label);
-			attribute<UInt32>       r              := uint32(Elements/Text[value(uint32(id(luModel)) * nrAttr + 2, elements)]);
-			attribute<UInt32>       g              := uint32(Elements/Text[value(uint32(id(luModel)) * nrAttr + 3, elements)]);
-			attribute<UInt32>       b              := uint32(Elements/Text[value(uint32(id(luModel)) * nrAttr + 4, elements)]);
-			attribute<UInt32>       rgrey          := uint32(Elements/Text[value(uint32(id(luModel)) * nrAttr + 5, elements)]);
-			attribute<UInt32>       ggrey          := uint32(Elements/Text[value(uint32(id(luModel)) * nrAttr + 6, elements)]);
-			attribute<UInt32>       bgrey          := uint32(Elements/Text[value(uint32(id(luModel)) * nrAttr + 7, elements)]);
-			attribute<UInt32>       BrushColor     := rgb(r,g,b);
-			attribute<UInt32>       ColorGrey      := rgb(rgrey,ggrey,bgrey), DialogType = "BrushColor";
-			attribute<dollar>       TravelCostOrg  :=  value(Elements/Text[value(uint32(id(luModel)) * nrAttr + 8, elements)], dollar);
-			attribute<impedance>    TravelCost     :=  value(Elements/Text[value(uint32(id(luModel)) * nrAttr + 9, elements)], impedance);
-			attribute<s>            TravelTime     :=  value(Elements/Text[value(uint32(id(luModel)) * nrAttr + 10, elements)], s);
-			attribute<bool>         IsEndogenous   :=   bool(Elements/Text[value(uint32(id(luModel)) * nrAttr + 11, elements)]);
-			attribute<Hoofdklassen> Hoofdklassennr :=  value(Elements/Text[value(uint32(id(luModel)) * nrAttr + 12, elements)],Hoofdklassen);
+			attribute<string>       Label         := elements/Text[value(uint32(id(.)) * nrAttr +  0, elements)], DialogType = "LabelText";
+			attribute<string>       Name          := elements/Text[value(uint32(id(.)) * nrAttr +  1, elements)];
+			attribute<uint32>       r             := uint32(elements/Text[value(uint32(id(.)) * nrAttr +  2, elements)]);
+			attribute<uint32>       g             := uint32(elements/Text[value(uint32(id(.)) * nrAttr +  3, elements)]);
+			attribute<uint32>       b             := uint32(elements/Text[value(uint32(id(.)) * nrAttr +  4, elements)]);
+			attribute<uint32>       rgrey         := uint32(elements/Text[value(uint32(id(.)) * nrAttr +  5, elements)]);
+			attribute<uint32>       ggrey         := uint32(elements/Text[value(uint32(id(.)) * nrAttr +  6, elements)]);
+			attribute<uint32>       bgrey         := uint32(elements/Text[value(uint32(id(.)) * nrAttr +  7, elements)]);
+			attribute<uint32>       BrushColor    := rgb(r, g, b), DialogType = "BrushColor";
+			attribute<uint32>       ColorGrey     := rgb(rgrey, ggrey, bgrey);
+			attribute<dollar>       TravelCostOrg := value(elements/Text[value(uint32(id(.)) * nrAttr +  8, elements)], dollar);
+			attribute<impedance>    TravelCost    := value(elements/Text[value(uint32(id(.)) * nrAttr +  9, elements)], impedance), Descr = "Resistance of a cell of this type in the travel-cost distances of accessibility.";
+			attribute<s>            TravelTime    := value(elements/Text[value(uint32(id(.)) * nrAttr + 10, elements)], s);
+			attribute<bool>         IsEndogenous  := bool(elements/Text[value(uint32(id(.)) * nrAttr + 11, elements)]);
+			attribute<MainClasses>  MainClass_rel := value(elements/Text[value(uint32(id(.)) * nrAttr + 12, elements)], MainClasses);
 
-			attribute<.>       nr:             = id(.);
-			attribute<string>  id_str:         = String(nr);
-			
-			container V := for_each_nedv(name, String(ID(.))+'[..]', void, .);
+			container V := for_each_nedv(Name, string(id(.)) + '[..]', void, .);
 		}
-		unit<uint8> HoofdKlassen: nrofrows = 7
+		unit<uint8> MainClasses: nrofrows = 7
 		{
-			parameter<uint32> nrAttr: expr = "5", isHidden = "True";
-			unit<UInt32> elements: expr = "Range(uint32, 0, nrAttr*#HoofdKlassen)", isHidden = "True"
-			{
-				attribute<String> Text: [ // @USERINPUT
-				// label        , name         ,     r,    g,    b
-				  'overig'      ,'overig'      , '255','255','255'
-				 ,'builtup'     ,'builtup'     , '200',  '0',  '0'
-				 ,'landbouw'    ,'landbouw'    ,   '0','255',  '0'
-				 ,'forest'         ,'forest'         ,  '40', '60',  '0'
-				 ,'open gebied' ,'open_area' , '255','255','128'
-				 ,'water'       ,'water'       ,   '0',  '0','255'
-				 ,'buitenland'  ,'buitenland'  , '230','230','230'
-				];
-			}
-
-			attribute<string>  Label: expr = "        Elements/Text[value(uint32(id(.)) * nrAttr + 0, elements)]", DialogType = "LabelText";
-			attribute<string>  Name:  expr = "        Elements/Text[value(uint32(id(.)) * nrAttr + 1, elements)]";
-			attribute<UInt32>  r:     expr = " uint32(Elements/Text[value(uint32(id(.)) * nrAttr + 2, elements)])";
-			attribute<UInt32>  g:     expr = " uint32(Elements/Text[value(uint32(id(.)) * nrAttr + 3, elements)])";
-			attribute<UInt32>  b:     expr = " uint32(Elements/Text[value(uint32(id(.)) * nrAttr + 4, elements)])";
-			attribute<UInt32>  Color: expr = "rgb(r,g,b)"            , DialogType = "BrushColor";
+			attribute<string> Label: DialogType = "LabelText", ['other','builtup','agriculture','forest','open area','water','foreign'];
+			attribute<string> Name:  ['other','builtup','agriculture','forest','open_area','water','foreign'];
+			attribute<uint32> BrushColor: DialogType = "BrushColor", [rgb(255,255,255),rgb(200,0,0),rgb(0,255,0),rgb(40,60,0),rgb(255,255,128),rgb(0,0,255),rgb(230,230,230)];
 		}
-		unit<uint8> luEndogenous: expr = "select_with_org_rel(luModel/IsEndogenous)"
+		unit<uint8> luEndogenous := select_with_org_rel(luModel/IsEndogenous)
 		{
-			attribute<string> Name:   expr = "luModel/Name[org_rel]";
-			attribute<string> Label:  expr = "Name",                        DialogType = "LabelText";
-			attribute<uint32> Color:  expr = "luModel/Color[org_rel]", DialogType = "BrushColor";
-			// attribute<.>      nr:     expr = "id(.)";
-			// attribute<string> id_str: expr = "String(nr)";
+			attribute<string> Name       := luModel/Name[org_rel];
+			attribute<string> Label      := luModel/Label[org_rel], DialogType = "LabelText";
+			attribute<uint32> BrushColor := luModel/BrushColor[org_rel], DialogType = "BrushColor";
 		}
-		unit<uint8> luExogenous: expr = "Subset(!luModel/IsEndogenous)"
+		unit<uint8> luExogenous := select_with_org_rel(!luModel/IsEndogenous)
 		{
-			attribute<string> Name:   expr = "luModel/Name[nr_OrgEntity]";
-			attribute<string> Label:  expr = "Name",                        DialogType = "LabelText";
-			attribute<uint32> Color:  expr = "luModel/Color[nr_OrgEntity]", DialogType = "BrushColor";
-			attribute<.>      nr:     expr = "id(.)";
-			attribute<string> id_str: expr = "String(nr)";
+			attribute<string> Name       := luModel/Name[org_rel];
+			attribute<string> Label      := luModel/Label[org_rel], DialogType = "LabelText";
+			attribute<uint32> BrushColor := luModel/BrushColor[org_rel], DialogType = "BrushColor";
 		}
 	}
-
 
 	unit<uint8> m_elevation: nrofrows = 10
 	{
@@ -189,8 +164,8 @@ container Classifications: Using = "Units"
 			 200, 250, 300, 400, 500];
 		attribute<uint32> BrushColor:  DialogType = "BrushColor",
 			[rgb(  0,192,  0),rgb( 51,205,  0),rgb(102,217,  0),rgb(153,230,  0),rgb(204,242,  0),
-			 rgb(255,255,  0),rgb(255,191,  0),rgb(255,128,  0),rgb(255,064,  0),rgb(255,  0,  0)];
-		attribute<string> Label :
+			 rgb(255,255,  0),rgb(255,191,  0),rgb(255,128,  0),rgb(255, 64,  0),rgb(255,  0,  0)];
+		attribute<string> Label: DialogType = "LabelText",
 			['    0 ..   20 m','  20 ..   50 m','  50 .. 100 m','100 .. 150 m','150 .. 200 m',
 			 '200 .. 250 m'   ,'250 .. 300 m'  ,'300 .. 400 m' ,'400 .. 500 m','>= 500 m '];
 	}
@@ -203,8 +178,8 @@ container Classifications: Using = "Units"
 			[rgb(  0,192,  0),rgb( 51,205,  0),rgb(102,217,  0),rgb(153,230,  0),rgb(204,242,  0),
 			 rgb(255,255,  0),rgb(255,191,  0),rgb(255,128,  0),rgb(255, 64,  0),rgb(255,  0,  0)];
 		attribute<string> Label: DialogType = "LabelText",
-			['0.0 ..0.5','0.5 .. 1.0','1.0 .. 1.5','1.5 .. 2.0','2.0 - 2.5',
-			 '2.5   3.0','3.0 .. 3.5','3.5 .. 4.0','4.0 .. 4.5','>= 4.5'];
+			['0.0 .. 0.5','0.5 .. 1.0','1.0 .. 1.5','1.5 .. 2.0','2.0 .. 2.5',
+			 '2.5 .. 3.0','3.0 .. 3.5','3.5 .. 4.0','4.0 .. 4.5','>= 4.5'];
 	}
 	unit<uint8> m_dist: nrofrows = 10
 	{
@@ -243,7 +218,7 @@ container Classifications: Using = "Units"
 			 rgb(204,242,  0),rgb(153,230,  0),rgb(102,217,  0),rgb( 51,205,  0),rgb(  0,192,  0)];
 		attribute<string> Label: DialogType = "LabelText",
 			['    0 -    10 $','  10 -   50 $','  50 - 100 $','100 - 200 $','200 - 300 $',
-			 '300 - 400 $'    ,'400 - 500 $'  ,'500 - 750 $' ,'750 - 999','>=10000 $'];
+			 '300 - 400 $'    ,'400 - 500 $'  ,'500 - 750 $' ,'750 - 1000 $','>= 1000 $'];
 	}
 	unit<uint8> impedance_10K: nrofrows = 10
 	{
@@ -255,16 +230,16 @@ container Classifications: Using = "Units"
 			 rgb(204,242,  0),rgb(153,230,  0),rgb(102,217,  0),rgb( 51,205,  0),rgb(  0,192,  0)];
 		attribute<string> Label: DialogType = "LabelText",
 			['    0 -    10','  10 -   50','  50 - 100','100 - 200','200 - 300',
-			 '300 - 400'    ,'400 - 500'  ,'500 - 750' ,'750 - 999','>=10000'];
+			 '300 - 400'    ,'400 - 500'  ,'500 - 750' ,'750 - 1000','>= 1000'];
 	}
-	
+
 	unit<uint8> mining_classes: nrofrows = 4
 	{
 		attribute<uint32> BrushColor:  DialogType = "BrushColor",
 			[rgb(75,75,75),rgb(255,204,0),rgb(255,204,0),rgb(100,100,100)];
 		attribute<string> Label: DialogType = "LabelText",
-			['Bauxiet','Goud','Porknokker','OutlinesToBeFilled'];
-		attribute<uint32> EK: 
+			['Bauxite','Gold','Small-scale gold mining','Outlines to be filled'];
+		attribute<uint32> code_source:
 			[47,246,251,0];
 	}
 
@@ -302,23 +277,11 @@ container Classifications: Using = "Units"
 			['  0 -   5 %','  5 - 10 %','10 - 15 %','15 - 20 %','20 - 25 %',
 			 '25 - 30 %'  , '30 - 40 %','40 - 60 %','60 - 80 %',' >= 80%'];
 	}
-	unit<uint8> dollar_ha_11K: nrofrows = 11
-	{
-		attribute<dollar_ha> ClassBreaks: DialogType = "Classification",
-			[   0, 1000, 3000, 3200, 3500, 3800, 
-			 4200, 4500, 5000, 5500, 6000];
-		attribute<uint32> BrushColor:  DialogType = "BrushColor",
-			[rgb(  0,192,  0),rgb( 51,205,  0),rgb(102,217,  0),rgb(153,230,  0),rgb(204,242,  0),rgb(255,255,  0),
-			 rgb(255,191,  0),rgb(255,128,  0),rgb(255, 64,  0),rgb(255,  0,  0),rgb(128,  0,  0)];
-		attribute<string> Label: DialogType = "LabelText",
-			['       0 ..   1000','1000 ..  3000','3000 ..  3200','3200 ..  3500','3500 ..  3800','3800 ..  4200',
-			 '4200 ..  4500'     ,'4500 ..  5000','5000 ..  5500','5500 ..  6000','>= 6000'];
-	}
 	unit<uint8> dollar_ha_14K: nrofrows = 14
 	{
 		attribute<dollar_ha> ClassBreaks: DialogType = "Classification",
-			[   -5000, 0, 500, 1000, 1500, 2000, 2500, 
-			 30000, 3500, 4000, 4500, 5000, 5500, 6000];
+			[   -5000, 0, 500, 1000, 1500, 2000, 2500,
+			 3000, 3500, 4000, 4500, 5000, 5500, 6000];
 		attribute<uint32> BrushColor:  DialogType = "BrushColor",
 			[rgb(10,130,10),rgb(  0,172,  0), rgb(  42,192,  0),rgb( 84,205,  0),rgb(126,217,  0),rgb(168,230,  0),rgb(210,242,  0),rgb(255,255,  0),
 			 rgb(255,191,  0),rgb(255,128,  0),rgb(255, 100, 0) ,rgb(255, 64,  0),rgb(255,  0,  0),rgb(128,  0,  0)];
@@ -328,9 +291,17 @@ container Classifications: Using = "Units"
 			 '3500 ..  4000','4000 ..  4500','4500 ..  5000','5000 ..  5500',
 			 '5500 ..  6000','>= 6000'];
 	}
+	unit<uint8> luHaDiff_7K: nrofrows = 7
+	{
+		attribute<luHaDiff> ClassBreaks: DialogType = "Classification", [-6.25, -4, -1, -0.01, 0.01, 1, 4];
+		attribute<uint32>   BrushColor:  DialogType = "BrushColor",
+			[rgb(200,0,0),rgb(255,100,100),rgb(255,200,200),rgb(255,255,255),rgb(200,255,200),rgb(100,220,100),rgb(0,150,0)];
+		attribute<string>   Label:       DialogType = "LabelText",
+			['loss of 4 ha or more','loss of 1 to 4 ha','loss of less than 1 ha','no change','gain of less than 1 ha','gain of 1 to 4 ha','gain of 4 ha or more'];
+	}
 	unit<uint8> soiltypes: nrofrows = 9
 	{
-		attribute<string> name: 
+		attribute<string> name:
 			['ACh',
 			 'ARa',
 			 'FRh',
@@ -352,87 +323,85 @@ container Classifications: Using = "Units"
 			 'Albic Plinthosols',
 			 'Water'
 			];
-		attribute<string> Descr:
-			['klei zuur',
-			 'zand',
-			 'mineraalrijk',
-			 'geel mineraalrijk',
-			 'natte bodem',
-			 'organisch',
-			 'dunne bodem op steenondegrond',
-			 'ijzerrijke klei',
+		attribute<string> Description:
+			['acid clay',
+			 'sand',
+			 'rich in minerals',
+			 'yellow, rich in minerals',
+			 'wet soil',
+			 'organic',
+			 'thin soil on rock',
+			 'clay rich in iron',
 			 'water'
 			];
-		attribute<string> Label:
-			Expr       = "name + ': ' + Descr",
-			DialogType = "LabelText";
-			
-		container orgLU
+		attribute<string> Label := name + ': ' + Description, DialogType = "LabelText";
+
+		container orgLU: Descr = "Share of each soil type in the current area of each land-use type."
 		{
-			//                                                   ACh   ,ARa   ,FRh   ,FRx   ,GLu   ,HSf   ,LPd   ,PTa   ,WR
-			attribute<ratio> agricultural_scattered        (soiltypes): [0.202 ,0.067 ,0.396 ,0.253 ,0.025 ,0.015 ,0     ,0.041 ,0.003];
-			attribute<ratio> builtup               (soiltypes): [0.006 ,0     ,0.013 ,0     ,0.962 ,0     ,0     ,0.019 ,0    ];
+			//                                                            ACh   ,ARa   ,FRh   ,FRx   ,GLu   ,HSf   ,LPd   ,PTa   ,WR
+			attribute<ratio> agricultural_scattered   (soiltypes): [0.202 ,0.067 ,0.396 ,0.253 ,0.025 ,0.015 ,0     ,0.041 ,0.003];
+			attribute<ratio> builtup                  (soiltypes): [0.006 ,0     ,0.013 ,0     ,0.962 ,0     ,0     ,0.019 ,0    ];
 			attribute<ratio> agricultural_large_scale (soiltypes): [0     ,0.609 ,0     ,0     ,0.217 ,0     ,0     ,0.174 ,0    ];
 			attribute<ratio> agricultural_small_scale (soiltypes): [0     ,0     ,0     ,0     ,0.969 ,0     ,0     ,0.031 ,0    ];
-			attribute<ratio> agricultural_wet          (soiltypes): [0     ,0     ,0     ,0     ,1     ,0     ,0     ,0     ,0    ];
+			attribute<ratio> agricultural_wet         (soiltypes): [0     ,0     ,0     ,0     ,1     ,0     ,0     ,0     ,0    ];
 			attribute<ratio> forest                   (soiltypes): [0.235 ,0.043 ,0.343 ,0.331 ,0.01  ,0.003 ,0.011 ,0.021 ,0.003];
-			attribute<ratio> swamp_savanna_forest    (soiltypes): [0.057 ,0.008 ,0.421 ,0.076 ,0.210 ,0.139 ,0.024 ,0.063 ,0    ];
-			attribute<ratio> open_area           (soiltypes): [0.158 ,0.126 ,0.485 ,0.003 ,0.024 ,0.034 ,0     ,0.171 ,0    ];
+			attribute<ratio> swamp_savanna_forest     (soiltypes): [0.057 ,0.008 ,0.421 ,0.076 ,0.210 ,0.139 ,0.024 ,0.063 ,0    ];
+			attribute<ratio> open_area                (soiltypes): [0.158 ,0.126 ,0.485 ,0.003 ,0.024 ,0.034 ,0     ,0.171 ,0    ];
 		}
-		container theory
+		container theory: Descr = "Suitability of each soil type for each land-use type from expert knowledge."
 		{
-			//                                                   ACh   ,ARa   ,FRh   ,FRx   ,GLu   ,HSf   ,LPd   ,PTa   ,WR
-			attribute<ratio> agricultural_scattered        (soiltypes): [1     ,0.5   ,0.5   ,0.5   ,-1  ,-1      ,-0.5  ,-1    ,0    ];
-			attribute<ratio> builtup               (soiltypes): [0     ,0     ,0     ,0     ,0     ,0     ,0     ,0     ,0    ];
+			//                                                            ACh   ,ARa   ,FRh   ,FRx   ,GLu   ,HSf   ,LPd   ,PTa   ,WR
+			attribute<ratio> agricultural_scattered   (soiltypes): [1     ,0.5   ,0.5   ,0.5   ,-1    ,-1    ,-0.5  ,-1    ,0    ];
+			attribute<ratio> builtup                  (soiltypes): [0     ,0     ,0     ,0     ,0     ,0     ,0     ,0     ,0    ];
 			attribute<ratio> agricultural_large_scale (soiltypes): [-1    ,-1    ,-0.5  ,-0.5  ,0.5   ,-1    ,-0.5  ,-1    ,0    ];
 			attribute<ratio> agricultural_small_scale (soiltypes): [0     ,-0.5  ,0     ,0     ,0.5   ,-1    ,0     ,0     ,0    ];
-			attribute<ratio> agricultural_wet          (soiltypes): [-1    ,-1    ,-1    ,-1    ,1     ,-0.5  ,-1    ,-0.5  ,0    ];
+			attribute<ratio> agricultural_wet         (soiltypes): [-1    ,-1    ,-1    ,-1    ,1     ,-0.5  ,-1    ,-0.5  ,0    ];
 			attribute<ratio> forest                   (soiltypes): [0     ,0.4   ,0.4   ,0.4   ,0     ,0     ,0.4   ,0     ,0    ];
-			attribute<ratio> swamp_savanna_forest    (soiltypes): [0     ,0     ,0     ,0     ,0     ,0     ,0     ,0     ,0    ];
-			attribute<ratio> open_area           (soiltypes): [0     ,0     ,0     ,0     ,0     ,0     ,0     ,0     ,0    ];
+			attribute<ratio> swamp_savanna_forest     (soiltypes): [0     ,0     ,0     ,0     ,0     ,0     ,0     ,0     ,0    ];
+			attribute<ratio> open_area                (soiltypes): [0     ,0     ,0     ,0     ,0     ,0     ,0     ,0     ,0    ];
 		}
-		
 		container total :=
 			for_each_nedv(
-				  /Classifications/LU/luEndogenous/name
-				, 'orgLU/' + /Classifications/LU/luEndogenous/name + ' + theory/' + /Classifications/LU/luEndogenous/name
+				  /Classifications/LU/luEndogenous/Name
+				, 'orgLU/' + /Classifications/LU/luEndogenous/Name + ' + theory/' + /Classifications/LU/luEndogenous/Name
 				, soiltypes
 				, ratio
-			);	
-		
-		attribute<uint32> BrushColor : DialogType = "BrushColor", [rgb(254,172,0),rgb(248,180,130),rgb(218,9,5),rgb(218,198,0),rgb(1,129,252),rgb(155,156,219),rgb(210,210,211),rgb(147,174,46),rgb(  0,  0,255)];
-		attribute<uint32> PenColor:expr = "BrushColor", DialogType = "PenColor";
+			), Descr = "Suitability of each soil type for each land-use type: the current share plus the expert knowledge.";
+
+		attribute<uint32> BrushColor: DialogType = "BrushColor", [rgb(254,172,0),rgb(248,180,130),rgb(218,9,5),rgb(218,198,0),rgb(1,129,252),rgb(155,156,219),rgb(210,210,211),rgb(147,174,46),rgb(  0,  0,255)];
+		attribute<uint32> PenColor := BrushColor, DialogType = "PenColor";
 	}
 	unit<uint8> materialtype: nrofrows = 15
 	{
-		attribute<string> label:
+		attribute<string> label_source:
 			['Koper'         ,'Mangaan'          ,'IJzererts',
 			 'Goud'          ,'Platina'          ,'Dolomiet',
 			 'Bauxiet'       ,'Bauxietverwerking','Raffinaderij',
 			 'Aardolie'      ,'Chroom'           ,'Diamant',
-			 'Molybdeen'     ,'Nikkel'           ,'Tin']
+			 'Molybdeen'     ,'Nikkel'           ,'Tin'], Descr = "The name of the raw material in the source data, which is in Dutch.";
+		attribute<string> label:
+			['Copper'        ,'Manganese'        ,'Iron ore',
+			 'Gold'          ,'Platinum'         ,'Dolomite',
+			 'Bauxite'       ,'Bauxite processing','Refinery',
+			 'Crude oil'     ,'Chromium'         ,'Diamond',
+			 'Molybdenum'    ,'Nickel'           ,'Tin']
 		,	DialogType = "LabelText";
-		attribute<UInt32> SymbolColor:
+		attribute<uint32> SymbolColor:
 			[rgb(150, 90, 65),rgb(181,167,169),rgb( 75, 85,100),
 			 rgb(255,220,  0),rgb(215,215,251),rgb(150,110, 55),
 			 rgb(245,125, 55),rgb(245,125, 55),rgb(  0,  0, 50),
 			 rgb(100,125,200),rgb(100,100,100),rgb(  0,  0,200),
 			 rgb(100,100,255),rgb( 20,  0,255),rgb(200,100,100)],
 			 DialogType = "SymbolColor";
-		attribute<float32> SymbolSize:  DialogType = "SymbolSize",  expr = "const(32,.,float32)";
-		attribute<int16>   SymbolIndex: DialogType = "SymbolIndex", expr = "const(90,., int16)";
-		attribute<float32> Size:
-			[1200, 800,1500,
-			  500, 300, 900,
-			  700,   1,   1,
-			    1];
+		attribute<float32> SymbolSize  := const(32f, ., float32), DialogType = "SymbolSize";
+		attribute<int16>   SymbolIndex := const(90s, ., int16), DialogType = "SymbolIndex";
 	}
 	unit<uint8> roadtype: NrOfRows = 15
 	{
-		parameter<uint32> nrAttr: Expr = "5";
-		unit<uint32> Elements: Expr = "Range(uint32, 0, nrAttr*#.)"
+		parameter<uint32> nrAttr := 5;
+		unit<uint32> Elements := range(uint32, 0, nrAttr * #.)
 		{
-			attribute<String> Text: 
+			attribute<string> Text:
 			[
 				//Car speed outside,Car speed inside,Bike speed, IsMain, Label
 				'  4','  4','-1','False','footpath',
@@ -450,56 +419,34 @@ container Classifications: Using = "Units"
 				' 30',' 30','15','False','tertiary',
 				' 25',' 25','-1','False','track',
 				' 25',' 25','15','True', 'unclassified'
-				//rivier: 10
 			];
 		}
-		attribute<String> Name:               Expr = "Label";
-		attribute<km_hr>  CarSpeedOutside:    Expr = "Elements/Text[value(UInt32(ID(.))* nrAttr + 0, Elements)][km_hr]";
-		attribute<km_hr>  CarSpeedInside:     Expr = "Elements/Text[value(UInt32(ID(.))* nrAttr + 1, Elements)][km_hr]";
-		attribute<km_hr>  BikeSpeed:          Expr = "Elements/Text[value(UInt32(ID(.))* nrAttr + 2, Elements)][km_hr]";
-		attribute<bool>   IsMain:             Expr = "bool(Elements/Text[value(UInt32(ID(.))* nrAttr + 3, Elements)])";
-		attribute<String> Label:              Expr = "Elements/Text[value(UInt32(ID(.))* nrAttr + 4, Elements)]" , DialogType = "LabelText";
-
-		attribute<bool>   IsPartOfCarNetwork: Expr = "CarSpeedInside  > value(0, km_hr)";
-
-		attribute<m_s>    CarSpeedOutside_ms: Expr = "CarSpeedOutside / value(3600, s / hr) * value(1000, m / km)";
-		attribute<m_s>    CarSpeedInside_ms:  Expr = "CarSpeedInside  / value(3600, s / hr) * value(1000, m / km)";
+		attribute<string> Label           := Elements/Text[value(uint32(id(.)) * nrAttr + 4, Elements)], DialogType = "LabelText";
+		attribute<string> Name            := Label;
+		attribute<km_hr>  CarSpeedOutside := Elements/Text[value(uint32(id(.)) * nrAttr + 0, Elements)][km_hr];
+		attribute<km_hr>  CarSpeedInside  := Elements/Text[value(uint32(id(.)) * nrAttr + 1, Elements)][km_hr];
+		attribute<km_hr>  BikeSpeed       := Elements/Text[value(uint32(id(.)) * nrAttr + 2, Elements)][km_hr];
+		attribute<bool>   IsMain          := bool(Elements/Text[value(uint32(id(.)) * nrAttr + 3, Elements)]);
 
 		attribute<uint32> PenColor:
 			[rgb(164,164,164),rgb(164,164,164),rgb(255,255,255),rgb(255,128,  0),rgb(164,164,164),rgb(164,164,164),rgb(255,128,  0),rgb(255,255,255),
 			 rgb(255,255,  0),rgb(255,255,  0),rgb(255,255,255),rgb(164,164,164),rgb(255,255,255),rgb(164,164,164),rgb(164,164,164)],
 			DialogType = "PenColor";
 		attribute<int16>  PenWidth: [1,1,1,2,1,1,2,1,1,1,1,1,1,1,1], DialogType = "PenWidth";
-		attribute<uint32> PenColorBW: expr = "const(rgb(0,0,0),roadtype,uint32)";
 	}
-	unit<uint8>AfBij: nrofrows = 4
+	unit<uint8> ChangeClasses: nrofrows = 4, Descr = "Classes of the maps that compare the current land use with the result."
 	{
-		attribute<string> Label: DialogType = "LabelText",
-		[
-			'NietInHuidigEnNietInToekomstig','InHuidigEnToekomstig','AlleenInToekomstig','AlleenInHuidig'
-		];
-		attribute<uint32> Color: DialogType = "BrushColor",
-		[
-			rgb(255,255,255),rgb(100,100,255),rgb(0,200,20),rgb(255,0,0)
-		];
+		attribute<string> Label: DialogType = "LabelText", ['Neither now nor in the result','Now and in the result','Only in the result (gain)','Only now (loss)'];
+		attribute<uint32> BrushColor: DialogType = "BrushColor", [rgb(255,255,255),rgb(100,100,255),rgb(0,200,20),rgb(255,0,0)];
 	}
-	unit<uint8>AfBijScenarios: nrofrows = 4
+	unit<uint8> ScenarioComparison: nrofrows = 4, Descr = "Classes of the maps that compare the result of this scenario with that of another scenario."
 	{
-		attribute<string> Label: DialogType = "LabelText",
-		[
-			'InBeideScenariosNiet','InBeideScenarios','AlleenInNewInfrastructure','AlleenInHighPopulation'
-		];
-		attribute<uint32> Color: DialogType = "BrushColor",
-		[
-			rgb(255,255,255),rgb(100,100,255),rgb(0,200,20),rgb(255,0,0)
-		];
+		attribute<string> Label: DialogType = "LabelText", ['In neither scenario','In both scenarios','Only in this scenario','Only in the other scenario'];
+		attribute<uint32> BrushColor: DialogType = "BrushColor", [rgb(255,255,255),rgb(100,100,255),rgb(0,200,20),rgb(255,0,0)];
 	}
-	unit<uint8> OperatorType: nrofrows = 3
+	unit<uint8> OperatorType: nrofrows = 3, Descr = "How the continuous allocation treats a claim: as a maximum, as an exact amount or as a minimum."
 	{
-		attribute<UInt32> BrushColor: DialogType = "BrushColor",
-			[rgb(192,192,192),rgb(128,0,255),rgb(255,128,255)];
-
-		attribute<String> Label: DialogType = "LabelText",
-			['less-or-equal (max.)','equal','greater or equal (min.)'];
+		attribute<uint32> BrushColor: DialogType = "BrushColor", [rgb(192,192,192),rgb(128,0,255),rgb(255,128,255)];
+		attribute<string> Label: DialogType = "LabelText", ['less-or-equal (max.)','equal','greater or equal (min.)'];
 	}
 }

@@ -4,18 +4,19 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                           configuration file with configuration of physical data used as suitability factors                                                             **
+//**                                                  Configuration file with the physical suitability factors                                                                                **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
+
 container physical
 {
 	container sources: IsHidden = "True"
 	{
 		attribute<m> elevation (Geography/Suriname250mGridSrc)
-		:	StorageName = "%ProjDir%/data/Factor/hoogtekaart.tif"
+		:	StorageName     = "%ProjDir%/data/Factor/hoogtekaart.tif"
 		,	StorageReadOnly = "True"
 		,	cdf             = "Classifications/m_elevation/ClassBreaks";
-		
+
 		attribute<degrees> slope (Geography/Suriname250mGridSrc)
 		:	StorageName     = "%ProjDir%/data/Factor/rastert_slope_g2.tif"
 		,	StorageReadOnly = "True";
@@ -30,58 +31,41 @@ container physical
 			:	label       = "Soil"
 			,	StorageName = "%ProjDir%/data/factor/Bodem_su_UTM.shp"
 			{
-				parameter<uint32> PenColor
-				:	DialogType     = "PenColor"
-				,	expr           = "rgb(  0,  0,200)"
-				,	DisableStorage = "True";
-				parameter<int16>  PenWidth
-				:	DialogType     = "PenWidth"
-				,	expr           = "int16(1)"
-				,	DisableStorage = "True";
+				parameter<uint32> PenColor := rgb(0, 0, 200), DialogType = "PenColor";
+				parameter<int16>  PenWidth := 1s, DialogType = "PenWidth";
 			}
-			attribute<Classifications/soiltypes> type: expr = "rlookup(DOMSOIL_UN, Classifications/soiltypes/name)", DisableStorage = "True";
 			attribute<String>                    DOMSOIL_UN;
+			attribute<Classifications/soiltypes> type := rlookup(DOMSOIL_UN, Classifications/soiltypes/name);
 		}
 	}
-	container preperation: IsHidden = "True", FreeData = "False"
+	container preparation: IsHidden = "True"
 	{
-		attribute<m> elevation (Geography/Suriname250mGrid)
-		:	expr = 
-			"MakeDefined("
-				" sources/elevation[Geography/Suriname250mGrid/GridSrcNr]"
-				",value (0,m)"
-			")"; // in water gebieden soms missing, vandaar de MakeDefined
+		parameter<float32> NoDataSource := -9999f, Descr = "The value that the elevation and slope maps use for a missing value.";
 
-		attribute<degrees> slope (Geography/Suriname250mGrid): expr =
-			"MakeDefined("
-				" sources/slope[Geography/Suriname250mGrid/GridSrcNr]"
-				", value(0,degrees)"
-			")"; // in water gebieden soms missing, vandaar de MakeDefined
-	
-		attribute<degrees> slope_potential (Geography/Suriname250mGrid): expr = 
-			"potential("
-				"slope, Geography/DistMatrices/p500m/potRange/RelWeightEqual"
-			")"; // relatieve slope t.o.v. zijn omgeving
-	
-		attribute<ratio> slope_relative (Geography/Suriname250mGrid): expr = 
-			"rescale("
-				" MakeDefined(slope / slope_potential, value(0,ratio))"
-				",float32(0)"
-				",float32(1)"
-			")"; // herschaalde relatieve slope t.o.v. zijn omgeving
+		attribute<m>       elevation_source (Geography/Suriname250mGrid) := sources/elevation[Geography/Suriname250mGrid/GridSrcNr];
+		attribute<degrees> slope_source     (Geography/Suriname250mGrid) := sources/slope[Geography/Suriname250mGrid/GridSrcNr];
 
-		attribute<ratio> slope_relative_in_Suriname (Geography/Suriname250mGrid): expr =
-			"Geography/Suriname250mGrid/isSuriname"
-				"? slope_relative"
-				": value( 0 / 0, ratio)";
+		attribute<m>       elevation       (Geography/Suriname250mGrid) := IsDefined(elevation_source) && float32(elevation_source) != NoDataSource ? elevation_source : 0[m], Descr = "Sometimes missing in water areas; there it is 0.";
+		attribute<degrees> slope           (Geography/Suriname250mGrid) := IsDefined(slope_source) && float32(slope_source) != NoDataSource ? slope_source : 0[degrees], Descr = "Sometimes missing in water areas; there it is 0.";
+		attribute<degrees> slope_potential (Geography/Suriname250mGrid) := potential(slope, Geography/DistMatrices/p500m/potRange/RelWeightEqual), Descr = "Mean slope within 500 m.";
+		attribute<ratio>   slope_relative  (Geography/Suriname250mGrid) := rescale(MakeDefined(slope / slope_potential, 0[ratio]), 0f, 1f), Descr = "Slope relative to its surroundings, rescaled to 0 to 1.";
 
-		attribute<soiltypes> soil (Geography/Suriname250mGrid): expr = 
-			"sources/soil/type[poly2grid(sources/soil/geometry,Geography/Suriname250mGrid)]";
+		attribute<ratio>   slope_relative_in_Suriname (Geography/Suriname250mGrid) := Geography/Suriname250mGrid/isSuriname ? slope_relative : (0 / 0)[ratio];
+
+		attribute<Classifications/soiltypes> soil_source (Geography/Suriname250mGrid) := sources/soil/type[poly2grid(sources/soil/geometry, Geography/Suriname250mGrid)];
+
+		container soil_potentials :=
+			for_each_nedv(
+				  Classifications/soiltypes/name
+				, 'potential(float32(soil_source == ' + string(id(Classifications/soiltypes)) + '[Classifications/soiltypes]), Geography/DistMatrices/p5000m/PotRange/RelWeightSqrt)'
+				, Geography/Suriname250mGrid
+				, float32
+			), Descr = "Per soil type its weighted share within 5 km.";
+
+		attribute<Classifications/soiltypes> soil_dominant (Geography/Suriname250mGrid) := ='argmax(' + AsItemList('soil_potentials/' + Classifications/soiltypes/name) + ')[Classifications/soiltypes]';
+		attribute<Classifications/soiltypes> soil          (Geography/Suriname250mGrid) := IsDefined(soil_source) || !Geography/Suriname250mGrid/isSuriname ? soil_source : soil_dominant, Descr = "A cell in Suriname outside the soil map gets the soil type that dominates within 5 km.";
 	}
-	attribute<m> elevation (Geography/Suriname250mGrid)
-	:	expr     = "preperation/elevation"
-	,	cdf      = "Classifications/m_elevation/ClassBreaks";
-
-	attribute<degrees>   slope (Geography/Suriname250mGrid): expr = "preperation/slope", FreeData = "False";
-	attribute<soiltypes> soil  (Geography/Suriname250mGrid): expr = "preperation/soil",  FreeData = "False";
+	attribute<m>                         elevation (Geography/Suriname250mGrid) := preparation/elevation, cdf = "Classifications/m_elevation/ClassBreaks";
+	attribute<degrees>                   slope     (Geography/Suriname250mGrid) := preparation/slope;
+	attribute<Classifications/soiltypes> soil      (Geography/Suriname250mGrid) := preparation/soil;
 }

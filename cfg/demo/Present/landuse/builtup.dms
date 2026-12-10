@@ -4,55 +4,44 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                                  The configuration of the builtup land use class based on the OSM data                                                                   **
+//**                                          Configuration file to derive built-up area from the density of OpenStreetMap roads                                                              **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
-container builtup
+container builtup: Descr = "Built-up area derived from the density of OpenStreetMap roads: points every 3 m along residential roads and every 15 m along other roads, counted per cell."
 {
-	unit<uint32> segments: expr = "arc2segm(Accessibility/preperation/road/OSM/line)"
+	unit<uint32> segments := arc2segm(Accessibility/preparation/road/OSM/line)
 	{
-		attribute<bool> isResidential: expr = "(Accessibility/preperation/road/OSM/type_txt == 'residential')[SequenceNr]";
+		attribute<bool> isResidential := (Accessibility/preparation/road/OSM/type_txt == 'residential')[sequence_rel];
 
-		unit<uint32> Residential: expr = "Subset(isResidential)"
+		unit<uint32> Residential := select_with_org_rel(isResidential)
 		{
-			attribute<Geography/SurinameCoord>     point: expr = "segments/point[nr_OrgEntity]";
-			attribute<Geography/SurinameCoord> nextpoint: expr = "segments/nextpoint[nr_OrgEntity]";
-			unit<uint32> DynaPoint: expr = "dyna_point(point, nextpoint, value(3,m))";
+			attribute<Geography/SurinameCoord> point     := segments/point[org_rel];
+			attribute<Geography/SurinameCoord> nextpoint := segments/nextpoint[org_rel];
+			unit<uint32> DynaPoint := dyna_point(point, nextpoint, 3[m]);
 		}
-		unit<uint32> NonResidential: expr = "Subset(!isResidential)"
+		unit<uint32> NonResidential := select_with_org_rel(!isResidential)
 		{
-			attribute<Geography/SurinameCoord>     point: expr = "segments/point[nr_OrgEntity]";
-			attribute<Geography/SurinameCoord> nextpoint: expr = "segments/nextpoint[nr_OrgEntity]";
-			unit<uint32> DynaPoint: expr = "dyna_point(point, nextpoint, value(15,m))";
+			attribute<Geography/SurinameCoord> point     := segments/point[org_rel];
+			attribute<Geography/SurinameCoord> nextpoint := segments/nextpoint[org_rel];
+			unit<uint32> DynaPoint := dyna_point(point, nextpoint, 15[m]);
 		}
-		unit<uint32> DynaPoint_non_unique: expr = "union_unit(Residential/DynaPoint, NonResidential/DynaPoint)"
+		unit<uint32> DynaPoint_non_unique := union_unit(Residential/DynaPoint, NonResidential/DynaPoint)
 		{
-			attribute<Geography/SurinameCoord> point:      expr = "union_data(.,Residential/DynaPoint/Point,      NonResidential/DynaPoint/Point)";
-			attribute<segments>                SequenceNr: expr = "union_data(.,Residential/DynaPoint/SequenceNr, NonResidential/DynaPoint/SequenceNr)";
-			attribute<uint32>                  Ordinal:    expr = "union_data(.,Residential/DynaPoint/Ordinal,    NonResidential/DynaPoint/Ordinal)";
+			attribute<Geography/SurinameCoord> point := union_data(., Residential/DynaPoint/point, NonResidential/DynaPoint/point);
 		}
-		unit<uint32> DynaPoint: expr = "unique(DynaPoint_non_unique/point)"
+		unit<uint32> DynaPoint := unique(DynaPoint_non_unique/point)
 		{
-			attribute<.>                          id:             expr = "id(.)";
-			attribute<Geography/SurinameCoord>    point:          expr = "values";
-			attribute<segments>                   SequenceNr:     expr = "rjoin(values, DynaPoint_non_unique/point, DynaPoint_non_unique/SequenceNr)";
-			attribute<uint32>                     Ordinal:        expr = "rjoin(values, DynaPoint_non_unique/point, DynaPoint_non_unique/Ordinal)";
-
-			attribute<Geography/SurinameCoord>    point_relative: expr = "fpoint(point) - Geography/Suriname250mGrid/ProjOffset";
-			attribute<Geography/Suriname250mGrid> gridnr:         expr = 
-				"=GeoDMSVersion() > 7.015"
-					"? 'fpoint(point)[Geography/Suriname250mGrid]'"
-					": 'value((fpoint(point) - Geography/Suriname250mGrid/ProjOffset) / Geography/Suriname250mGrid/ProjFactor, Geography/Suriname250mGrid)'";
+			attribute<Geography/Suriname250mGrid> gridnr := values[Geography/Suriname250mGrid];
 		}
 	}
-	attribute<uint32>  NrRoadPoints      (Geography/Suriname250mGrid): expr = "Pcount(segments/DynaPoint/gridnr)";
-	attribute<float32> PotRoadPoints250m (Geography/Suriname250mGrid): expr = "potential(float32(NrRoadPoints), Geography/DistMatrices/p250m/potRange/Const1)";
-	attribute<float32> PotRoadPoints500m (Geography/Suriname250mGrid): expr = "potential(float32(NrRoadPoints), Geography/DistMatrices/p500m/potRange/Const1)";
+	attribute<uint32>  NrRoadPoints      (Geography/Suriname250mGrid) := pcount(segments/DynaPoint/gridnr);
+	attribute<float32> PotRoadPoints250m (Geography/Suriname250mGrid) := potential(float32(NrRoadPoints), Geography/DistMatrices/p250m/potRange/Const1);
+	attribute<float32> PotRoadPoints500m (Geography/Suriname250mGrid) := potential(float32(NrRoadPoints), Geography/DistMatrices/p500m/potRange/Const1);
 
-	attribute<bool>    Isbuiltup250m     (Geography/Suriname250mGrid): expr = "PotRoadPoints250m >= float32( 750) || NrRoadPoints >= 300";
-	attribute<bool>    Isbuiltup500m     (Geography/Suriname250mGrid): expr = "PotRoadPoints500m >= float32(1800) || NrRoadPoints >= 300";
+	attribute<bool>    Isbuiltup250m     (Geography/Suriname250mGrid) := PotRoadPoints250m >=  750f || NrRoadPoints >= 300;
+	attribute<bool>    Isbuiltup500m     (Geography/Suriname250mGrid) := PotRoadPoints500m >= 1800f || NrRoadPoints >= 300;
 
-	attribute<bool>    IsLintbuiltup250m (Geography/Suriname250mGrid): expr = "!Isbuiltup250m && (PotRoadPoints250m >= float32( 500) || NrRoadPoints >= 150)";
-	attribute<bool>    IsLintbuiltup500m (Geography/Suriname250mGrid): expr = "!Isbuiltup500m && (PotRoadPoints500m >= float32(1300) || NrRoadPoints >= 150)";
+	attribute<bool>    IsRibbonBuiltup250m (Geography/Suriname250mGrid) := !Isbuiltup250m && (PotRoadPoints250m >=  500f || NrRoadPoints >= 150);
+	attribute<bool>    IsRibbonBuiltup500m (Geography/Suriname250mGrid) := !Isbuiltup500m && (PotRoadPoints500m >= 1300f || NrRoadPoints >= 150);
 }

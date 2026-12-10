@@ -4,98 +4,112 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                           configuration file with configuration of components used to define scenario's                                                                  **
+//**                                           Configuration file with the components that define the scenarios: suitability maps and claims                                                  **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
 container ScenarioComponents: Using = "Units;Geography;Classifications"
 {
-	container Suitability: using = "Units;Geography;Classifications;Present"
+	container Suitability: Using = "Units;Geography;Classifications;Present"
 	{
 		#include <high_population.dms>
 		#include <high_population_new_infrastructure.dms>
 	}
 	container ClaimSets
+	:	Source = "Population projection: Algemeen Bureau voor de Statistiek (ABS), Suriname. The other assumptions are expert knowledge. See the sheet Explanation of LUS_Suriname_claims.xlsx."
+	,	Descr  = "The claims per endogenous land-use type for the whole of Suriname in ModelYear, from the population and the assumptions per scenario in LUS_Suriname_claims.xlsx."
 	{
+		container Read_Excel
+		:	StorageName     = "%ProjDir%/data/Demand/LUS_Suriname_claims.xlsx"
+		,	StorageType     = "gdal.vect"
+		,	StorageReadOnly = "True"
+		{
+			unit<uint32> Population;
+			unit<uint32> Parameters;
+		}
+
+		Template ParamSet_T
+		{
+			// begin case parameters
+			parameter<string> scenario;
+			// end case parameters
+
+			unit<uint32> Population := Read_Excel/Population;
+			unit<uint32> Parameters := Read_Excel/Parameters;
+
+			attribute<float32>        Inhabitants   (Population) := ='float32(Population/' + scenario + ')';
+			attribute<float32>        Values        (Parameters) := ='float32(Parameters/' + scenario + ')';
+
+			parameter<Population>     StartRow                   := rlookup(float32(/ModelParameters/Advanced/StartYear), float32(Population/year)), IntegrityCheck = "IsDefined(rlookup(float32(/ModelParameters/Advanced/StartYear), float32(Population/year)))", Descr = "Fails if StartYear is not a year in the sheet Population.";
+			parameter<Population>     ModelRow                   := rlookup(float32(/ModelParameters/Advanced/ModelYear), float32(Population/year)), IntegrityCheck = "IsDefined(rlookup(float32(/ModelParameters/Advanced/ModelYear), float32(Population/year)))", Descr = "Fails if ModelYear is not a year in the sheet Population.";
+
+			parameter<YearRange>      PeriodLength               := /ModelParameters/Advanced/ModelYear - /ModelParameters/Advanced/StartYear;
+
+			parameter<nr_inhabitants> InhabitantsStart           := Inhabitants[StartRow][nr_inhabitants];
+			parameter<nr_inhabitants> InhabitantsModel           := Inhabitants[ModelRow][nr_inhabitants];
+
+			parameter<ratio>          FootprintGrowthPerYear     := Values[rlookup('footprint_growth_per_year', Parameters/parameter)][ratio], Descr = "How much more built-up area an inhabitant uses each year.";
+			parameter<ratio>          IntensificationLargeScale  := Values[rlookup('intensification_large_scale_per_year', Parameters/parameter)][ratio], Descr = "How much the large-scale agriculture per inhabitant grows each year.";
+			parameter<luHa>           DecreaseAgrScattered       := Values[rlookup('decrease_agricultural_scattered_ha', Parameters/parameter)][luHa], Descr = "Hectares of shifting cultivation that disappear.";
+			parameter<luHa>           DecreaseSwampSavannaForest := Values[rlookup('decrease_swamp_savanna_forest_ha', Parameters/parameter)][luHa], Descr = "Hectares of swamp and savanna forest that disappear.";
+			parameter<m>              RoadClearingWidth          := Values[rlookup('road_clearing_width_m', Parameters/parameter)][m], Descr = "Width of the strip along the proposed roads that is cleared and becomes open area.";
+			parameter<luHa>           ClearingForMining          := Values[rlookup('clearing_for_mining_ha', Parameters/parameter)][luHa], Descr = "Hectares of forest that are cleared for mining and become open area.";
+
+			parameter<bool>           AllParametersRead          := all(IsDefined(Values)) && #Parameters == 6, IntegrityCheck = "all(IsDefined(Values)) && #Parameters == 6", Descr = "Fails if the sheet Parameters lacks a value or has another number of rows than the six parameters above.";
+		}
 		container ParamSets
 		{
-			container high_population
-			{
-				parameter<YearRange>      PeriodLength:                       expr = "value(15, YearRange)";
-
-				parameter<nr_inhabitants> Inwoners2010:                       expr = "value(547298.8,nr_inhabitants)", Source = "Bevolkingsprognose: Algemeen Bureau voor de Statistiek (ABS), Suriname";
-				parameter<nr_inhabitants> Inwoners2025:                       expr = "value(719067,  nr_inhabitants)", Source = "Bevolkingsprognose: Algemeen Bureau voor de Statistiek (ABS), Suriname";
-
-				parameter<ratio>          ToenameFootPrintPerjaar:            expr = "value(0.04, ratio)",  Source = "Expert Knowledge"; // Geeft aan hoeveel meer hectare per jaar een inwoner gaat gebruiken
-
-				parameter<ratio>          Intensiveringagricultural_large_scale: expr = "value(0.12, ratio)",  Source = "Expert Knowledge"; // Geeft aan hoeveel de landbouw gaat intensiveren in de jaren tot   2020
-
-				parameter<luHa>           Afnameagricultural_scattered:               expr = "value(100000, luHa)", Source = "Expert Knowledge"; // Geeft aan hoeveel hectare zwerf landbouw zal gaan verdwijnen
-				parameter<luHa>           Afnameswamp_savanna_forest:           expr = "value(100000, luHa)", Source = "Expert Knowledge"; // Geeft aan hoeveel hectare moeras zal gaan verdwijnen
-
-				parameter<m>              HoutkapPerMeterWeg:                 expr = "value(0,    m)", Source = "Expert Knowledge"; // Geeft aan hoeveel hectare gekapt gaat worden voor de nieuwe weg, niet in dit scenario 
-				parameter<luHa>           HoutkapVoorMining:                  expr = "value(0, luHa)", Source = "Expert Knowledge"; // Geeft aan hoeveel hectare gekapt gaat worden voor mining, niet in dit scenario 
-			
-			}
-			container high_population_new_infrastructure: expr = "high_population"
-			{
-				parameter<m>              HoutkapPerMeterWeg: expr = "value(1500,    m)", Source = "Expert Knowledge"; // Geeft aan hoeveel hectare gekapt gaat worden voor de nieuwe weg 
-				parameter<luHa>           HoutkapVoorMining:  expr = "value(2000, luHa)", Source = "Expert Knowledge"; // Geeft aan hoeveel hectare gekapt gaat worden voor de nieuwe weg 
-				parameter<nr_inhabitants> Inwoners2025: expr = "high_population/Inwoners2025  + value(23000,  nr_inhabitants)"; //Extra inwoners aangetrokken door nieuwe infrastructurele ontwikkelingen
-			}
+			container high_population                    := ParamSet_T('high_population');
+			container high_population_new_infrastructure := ParamSet_T('high_population_new_infrastructure');
 		}
-		container CalcClaimsetTemplate: isTemplate = "True", IsHidden = "True"
+
+		Template CalcClaimsetTemplate
 		{
 			// begin case parameters
 			container ParamSet;
-			// end caseparameters
+			// end case parameters
 
 			container CaseData
 			{
-				container Present: expr =
-					"for_each_nedv("
-						" Classifications/LU/luEndogenous/name"
-						",'landuse[value(' + string(id(Classifications/LU/luEndogenous)) +',Classifications/LU/luEndogenous)]'"
-						",void"
-						",luHa"
-					")"
+				container Present :=
+					for_each_nedv(
+						  Classifications/LU/luEndogenous/Name
+						, 'landuse[' + string(id(Classifications/LU/luEndogenous)) + '[Classifications/LU/luEndogenous]]'
+						, void
+						, luHa
+					), Descr = "The present area per endogenous land-use type."
 				{
-					attribute<luHa> landuse (Classifications/LU/luEndogenous): expr = "float32(pcount(/Present/landuse/endogenous)) * value(2.5 * 2.5, luHa)";
-					
-					parameter<luHa_per_inh> ha_builtup_per_inhabitant:               expr = "builtup               / ParamSet/Inwoners2010";
-					parameter<luHa_per_inh> ha_agricultural_large_scale_per_inhabitant: expr = "agricultural_large_scale / ParamSet/Inwoners2010";
-					parameter<luHa_per_inh> ha_agricultural_small_scale_per_inhabitant: expr = "agricultural_small_scale / ParamSet/Inwoners2010";
-					parameter<luHa_per_inh> ha_agricultural_wet_per_inhabitant:          expr = "agricultural_wet          / ParamSet/Inwoners2010";
+					attribute<luHa>         landuse (Classifications/LU/luEndogenous) := float32(pcount(Geography/Suriname250mGrid/isSuriname ? /Present/LandUse/endogenous : (0 / 0)[Classifications/LU/luEndogenous])) * Geography/CellArea, Descr = "Only the cells in Suriname count, the same cells that the allocation fills, so that the claims add up to the free land.";
+
+					parameter<luHa_per_inh> ha_builtup_per_inhabitant                  := builtup                  / ParamSet/InhabitantsStart;
+					parameter<luHa_per_inh> ha_agricultural_large_scale_per_inhabitant := agricultural_large_scale / ParamSet/InhabitantsStart;
+					parameter<luHa_per_inh> ha_agricultural_small_scale_per_inhabitant := agricultural_small_scale / ParamSet/InhabitantsStart;
+					parameter<luHa_per_inh> ha_agricultural_wet_per_inhabitant         := agricultural_wet         / ParamSet/InhabitantsStart;
 				}
-				Container GrowthRates
+				container GrowthRates
 				{
-					parameter<ratio> builtup:               expr = "(float32(1) + ParamSet/ToenameFootPrintPerjaar) ^ float32(ParamSet/PeriodLength)";
-					parameter<ratio> agricultural_large_scale: expr = "(float32(1) + ParamSet/Intensiveringagricultural_large_scale) ^ float32(ParamSet/PeriodLength)";
+					parameter<ratio> builtup                  := (1f + ParamSet/FootprintGrowthPerYear)    ^ float32(ParamSet/PeriodLength);
+					parameter<ratio> agricultural_large_scale := (1f + ParamSet/IntensificationLargeScale) ^ float32(ParamSet/PeriodLength);
 				}
-				Container ProposedRoad // Voor het modelleren van de kap van wegen voor de nieuwe infrastructuur
+				container ProposedRoad: Descr = "The forest that is cleared along the proposed roads."
 				{
-					parameter<m>    length:   expr = "sum(arc_length(/Present/accessibility/preperation/road/proposed/line, m))";
-					parameter<luHa> openarea: expr = "(ParamSet/HoutkapPerMeterWeg * length) / value(10000, m2 / luHa)";
-					
+					parameter<m>    length   := sum(arc_length(/Present/accessibility/preparation/road/proposed/line, m));
+					parameter<luHa> openarea := ParamSet/RoadClearingWidth * length / 10000[m2 / luHa];
 				}
-				parameter<luHa> agricultural_scattered:        expr = " Present/agricultural_scattered - ParamSet/Afnameagricultural_scattered";
-				parameter<luHa> builtup:               expr = "(ParamSet/Inwoners2025 * Present/ha_builtup_per_inhabitant)  * GrowthRates/builtup";
-				parameter<luHa> agricultural_large_scale: expr = "(ParamSet/Inwoners2025 * Present/ha_agricultural_large_scale_per_inhabitant)  * GrowthRates/agricultural_large_scale";
-				parameter<luHa> agricultural_small_scale: expr = " ParamSet/Inwoners2025 * Present/ha_agricultural_small_scale_per_inhabitant";
-				parameter<luHa> agricultural_wet:          expr = " ParamSet/Inwoners2025 * Present/ha_agricultural_wet_per_inhabitant";
-				parameter<luHa> forest:                   expr = 
-					"sum(Present/LandUse) - (agricultural_scattered + builtup + agricultural_large_scale + agricultural_small_scale + agricultural_wet + swamp_savanna_forest  + open_area)";
-					// De claim voor forest is een restcategorie, wat er over is aan landuse dat niet geclaimd wordt door de andere typen blijft forest
-				parameter<luHa> swamp_savanna_forest:    expr = " Present/swamp_savanna_forest - ParamSet/Afnameswamp_savanna_forest";
-				parameter<luHa> open_area:           expr = " Present/open_area + ProposedRoad/openarea +  ParamSet/HoutkapVoorMining";
+				parameter<luHa> agricultural_scattered   := Present/agricultural_scattered - ParamSet/DecreaseAgrScattered;
+				parameter<luHa> builtup                  := ParamSet/InhabitantsModel * Present/ha_builtup_per_inhabitant * GrowthRates/builtup;
+				parameter<luHa> agricultural_large_scale := ParamSet/InhabitantsModel * Present/ha_agricultural_large_scale_per_inhabitant * GrowthRates/agricultural_large_scale;
+				parameter<luHa> agricultural_small_scale := ParamSet/InhabitantsModel * Present/ha_agricultural_small_scale_per_inhabitant;
+				parameter<luHa> agricultural_wet         := ParamSet/InhabitantsModel * Present/ha_agricultural_wet_per_inhabitant;
+				parameter<luHa> forest                   := sum(Present/LandUse) - (agricultural_scattered + builtup + agricultural_large_scale + agricultural_small_scale + agricultural_wet + swamp_savanna_forest + open_area), Descr = "Forest is the residual: the land that the other types do not claim.";
+				parameter<luHa> swamp_savanna_forest     := Present/swamp_savanna_forest - ParamSet/DecreaseSwampSavannaForest;
+				parameter<luHa> open_area                := Present/open_area + ProposedRoad/openarea + ParamSet/ClearingForMining;
 			}
-			attribute<luHa> ClaimHa (Classifications/LU/luEndogenous):
-				expr = "='union_data(Classifications/LU/luEndogenous,' + AsList('CaseData/' + Classifications/LU/luEndogenous/name,',') +')'";
-			attribute<gsz> Claim (Classifications/LU/luEndogenous):
-				expr = "claimHa / value(2.5 * 2.5, luHa / gsz) ";
+			attribute<luHa> ClaimHa (Classifications/LU/luEndogenous) := ='union_data(Classifications/LU/luEndogenous, ' + AsList('CaseData/' + Classifications/LU/luEndogenous/Name, ', ') + ')';
+			attribute<cell> Claim   (Classifications/LU/luEndogenous) := ClaimHa / Geography/CellArea * 1[cell], Descr = "The claim in number of cells.";
 		}
 
-		container high_population:                 expr = "CalcClaimsetTemplate(ParamSets/high_population)";
-		container high_population_new_infrastructure: expr = "CalcClaimsetTemplate(ParamSets/high_population_new_infrastructure)";
+		container high_population                    := CalcClaimsetTemplate(ParamSets/high_population);
+		container high_population_new_infrastructure := CalcClaimsetTemplate(ParamSets/high_population_new_infrastructure);
 	}
 }

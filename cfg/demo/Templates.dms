@@ -4,50 +4,120 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                           configuration file with configuration of templates used for the iteration of the continous model                                               **
+//**                                                  Templates for the claims and the allocation                                                                                             **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
-container Templates : isHidden = "True", Using = "Geography;Classifications"
+container Templates: IsHidden = "True", Using = "Units;Geography;Classifications"
 {
-	container ClaimTemplate: IsTemplate = "True"
+	Template ClaimTemplate
 	{
 		// begin case parameters
 		container ClaimSet;
 		// end case parameters
 
-		attribute<ratio> MinAllocFactor (LU/luEndogenous): expr =
-			"(LU/luEndogenous/Name == 'forest' || LU/luEndogenous/Name == 'swamp_savanna_forest')"
-				"? value(0.95, ratio)"
-				": value(1.00, ratio)";
+		attribute<bool>  IsResidual     (LU/luEndogenous) := LU/luEndogenous/Name == 'forest' || LU/luEndogenous/Name == 'swamp_savanna_forest', Descr = "Forest and swamp & savanna forest take the land that the other types do not claim.";
+		attribute<ratio> MinAllocFactor (LU/luEndogenous) := IsResidual ? 1f - /ModelParameters/Advanced/ResidualClaimMargin : 1f;
+		attribute<ratio> MaxAllocFactor (LU/luEndogenous) := IsResidual ? 1f + /ModelParameters/Advanced/ResidualClaimMargin : 1f;
 
-		attribute<ratio> MaxAllocFactor (LU/luEndogenous): expr =
-			"(LU/luEndogenous/Name == 'forest' || LU/luEndogenous/Name == 'swamp_savanna_forest')"
-				"? value(1.05, ratio)"
-				": value(1.00, ratio)";
+		parameter<cell>  TotalDemand := sum(ClaimSet/Claim);
+		unit<uint8>      ClaimUnit   := Geography/Regions/ClaimUnit;
 
-		parameter<gsz> TotalDemand: expr = "sum(ClaimSet/Claim)";
-		unit<uint8>    ClaimUnit:   expr = "Geography/Regions/ClaimUnit";
-		container MinClaims: expr =
-			"for_each_nedv("
-				" LU/luEndogenous/Name"
-				",'uint32("
-					"(ClaimSet/Claim*MinAllocFactor)[const('+String(ID(LU/luEndogenous))+', ClaimUnit, LU/luEndogenous)]"
-				" )'"
-				",ClaimUnit"
-				",uint32"
-			")";
+		container MinClaims :=
+			for_each_nedv(
+				  LU/luEndogenous/Name
+				, 'uint32((ClaimSet/Claim * MinAllocFactor)[const(' + string(id(LU/luEndogenous)) + ', ClaimUnit, LU/luEndogenous)])'
+				, ClaimUnit
+				, uint32
+			), Descr = "The minimum number of cells per land-use type.";
 
-		container MaxClaims: expr =
-			"for_each_nedv("
-				" LU/luEndogenous/Name"
-				",'uint32("
-					"(ClaimSet/Claim*MaxAllocFactor)[const('+String(ID(LU/luEndogenous))+', ClaimUnit, LU/luEndogenous)]"
-				" )'"
-				",ClaimUnit"
-				",uint32"
-			")";
+		container MaxClaims :=
+			for_each_nedv(
+				  LU/luEndogenous/Name
+				, 'uint32((ClaimSet/Claim * MaxAllocFactor)[const(' + string(id(LU/luEndogenous)) + ', ClaimUnit, LU/luEndogenous)])'
+				, ClaimUnit
+				, uint32
+			), Descr = "The maximum number of cells per land-use type.";
 	}
-	
+
+	Template _Iter_AllocatedLand
+	{
+		// begin case parameters
+		parameter<LU/luEndogenous> luEndogenousID;
+		unit<uint32>               ADomain;
+		// end case parameters
+
+		parameter<string>       luName                   := LU/luEndogenous/Name[luEndogenousID];
+		attribute<luHa>         nrHaPerCell  (ADomain)   := ='demand_factor * adjusted_demands/' + luName, Descr = "Mcj = Bc * Aj * exp(betaFactor * Scj): formula (3'''') of Hilferink & Rietveld (1999).";
+		attribute<luHa>         nrHaPerRegio (RegioUnit) := ='sum(nrHaPerCell, CaseData/Compacted/RegioGrids/' + luName + ')', Descr = "Tj = sum(Mcj).";
+		parameter<luHa>         nrHaAggr                 := sum(nrHaPerRegio);
+		attribute<OperatorType> Operator     (RegioUnit) := const(1[OperatorType], RegioUnit), Descr = "Every claim is an exact amount.";
+		attribute<luHa>         Deviation    (RegioUnit) := ='nrHaPerRegio - CaseData/TotalPeriodClaims/' + luName;
+		attribute<luHa2>        SqrDev       (RegioUnit) := sqr(Deviation);
+	}
+
+	Template _IterTemplate
+	{
+		parameter<IterRange> i: Descr = "Number of iterations before this one.";
+
+		container currValue :=
+			for_each_nedv(
+				  LU/luEndogenous/Name
+				, 'const(1f, RegioUnit)'
+				, RegioUnit
+				, float32
+			), Descr = "Aj: starts at 1 and then gets a copy of nextValue in each iteration.";
+
+		unit<uint32> ADomain := CaseData/Compacted/ADomain;
+
+		container adjusted_demands :=
+			for_each_nedv(
+				  LU/luEndogenous/Name
+				, 'MakeDefined(CaseData/Compacted/Demands/' + LU/luEndogenous/Name + ' * lookup(CaseData/Compacted/RegioGrids/' + LU/luEndogenous/Name + ', currValue/' + LU/luEndogenous/Name + '), 0[DemandUnit])'
+				, ADomain
+				, DemandUnit
+			), Descr = "Tcj = Aj * exp(beta * Scj): the demand of each type in each cell, with the current Aj.";
+
+		attribute<DemandUnit> total_demand  (ADomain) := ='add(' + AsItemList('adjusted_demands/' + LU/luEndogenous/Name) + ')', Descr = "Tc = sum(j, Tcj).";
+		attribute<BcUnit>     demand_factor (ADomain) := CaseData/Land/FreeLand[ADomain/org_rel] / total_demand, Descr = "Bc = Lc / Tc: formula (6a).";
+
+		container allocated_land :=
+			for_each_ne(
+				  LU/luEndogenous/Name
+				, '_Iter_AllocatedLand(' + string(id(LU/luEndogenous)) + '[LU/luEndogenous], ADomain)'
+			);
+
+		parameter<luHa> TotalDeviation := ='sqrt(add(' + AsItemList('sum(allocated_land/' + LU/luEndogenous/Name + '/SqrDev)') + '))', Descr = "The distance between the claimed and the allocated hectares, over all types and regions.";
+		parameter<luHa> AllocatedAggr  := ='add(' + AsItemList('allocated_land/' + LU/luEndogenous/Name + '/nrHaAggr') + ')';
+		parameter<bool> IsConverged    := TotalDeviation < /ModelParameters/Advanced/MaxTotalDeviation, Descr = "True if the total deviation of the claims in this iteration is below MaxTotalDeviation. The loop does not stop on it: GeoDMS always runs all NrOfIterations iterations.";
+
+		container nextValue :=
+			for_each_nedv(
+				  LU/luEndogenous/Name
+				, 'MakeDefined(currValue/' + LU/luEndogenous/Name + ' * pow(claim_corrF32(CaseData/TotalPeriodClaims/' + LU/luEndogenous/Name + ' * currValue/' + LU/luEndogenous/Name + ', allocated_land/' + LU/luEndogenous/Name + '/nrHaPerRegio, allocated_land/' + LU/luEndogenous/Name + '/Operator) / currValue/' + LU/luEndogenous/Name + ', /ModelParameters/Advanced/OverrelaxationFactor), 0f)'
+				, RegioUnit
+				, float32
+			), Descr = "Aj' = Aj * (Dj / Tj) ^ OverrelaxationFactor: formula (6b') with overrelaxation.";
+	}
+
+	Template CompareWith_T: Descr = "Compares the discrete result of this scenario with that of another scenario, per land-use type."
+	{
+		// begin case parameters
+		parameter<string> other;
+		// end case parameters
+
+		container maps :=
+			for_each_nedv(
+				  LU/luEndogenous/Name
+				, 'IsDefined(Discrete/LandUse/Endogenous)
+					? (Evaluation/Local/FutureLanduse/' + LU/luEndogenous/Name + '
+						? (/Simulations/' + other + '/Results/Evaluation/Local/FutureLanduse/' + LU/luEndogenous/Name + ' ? 1[ScenarioComparison] : 2[ScenarioComparison])
+						: (/Simulations/' + other + '/Results/Evaluation/Local/FutureLanduse/' + LU/luEndogenous/Name + ' ? 3[ScenarioComparison] : 0[ScenarioComparison]))
+					: 0[ScenarioComparison]'
+				, Geography/Suriname250mGrid
+				, ScenarioComparison
+			);
+	}
+
 	#include <Alloc_ggModel.dms>
 }

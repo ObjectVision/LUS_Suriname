@@ -4,160 +4,154 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**               In this configurationfile the suitability maps of the endogenous land use classes for the high population with new infrastrucre variant is defined                         **
-//**                                                                                                                                                                                          **
-//**  Basislogic                                                                                                                                                                              **
-//**   * first attractive (+), then unattractive (-)                                                                                                                                          **
-//**   * start with including current landuse (whenever relevant                                                                                                                              **
+//**          The suitability maps of the scenario with new infrastructure: those of high_population plus the effect of the proposed road to Brazil and of a planned dam                       **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
 container high_population_new_infrastructure
 {
-
-	//LANDBOUW ZWERF
+	// agricultural scattered
 	container agricultural_scattered
 	{
-		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) : expr = "high_population/agricultural_scattered/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/agricultural_scattered/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr = 
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(25,dollar_ha) "
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 25[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr = 
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  50, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 50[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
+
 	// builtup
 	container builtup
 	{
-		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid): expr = "high_population/builtup/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/builtup/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr = 
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(10,dollar_ha) " 
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 10[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr = 
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  50, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 50[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
-	// LANDBOUW GROOTSCHALIG
+
+	// agricultural large-scale
 	container agricultural_large_scale
 	{
-		attribute<dollar_ha> total_high_population(Geography/Suriname250mGrid) : expr = "high_population/agricultural_large_scale/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/agricultural_large_scale/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr = 
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(50,dollar_ha) "
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 50[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr = 
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
 
-	// LANDBOUW KLEINSCHALIG
+	// agricultural small-scale
 	container agricultural_small_scale
 	{
-		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) : expr = "high_population/agricultural_small_scale/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/agricultural_small_scale/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr = 
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(50,dollar_ha) "
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value( 2.5, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 50[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 2.5[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr =
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
 
-	//LANDBOUW NAT
+	// agricultural wet
 	container agricultural_wet
 	{
-		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) : expr = "high_population/agricultural_wet/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/agricultural_wet/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr =
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(25,dollar_ha) "
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 25[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr =
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
 
-	//forest
+	// forest
 	container forest
 	{
-		attribute<dollar_ha> total_high_population(Geography/Suriname250mGrid) : expr = "high_population/forest/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/forest/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr = 
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(25,dollar_ha) "
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value(  50, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 25[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 50[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr = 
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  50, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 50[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
-
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
 
-	//MOERA SAVANNE forest
+	// swamp & savanna forest
 	container swamp_savanna_forest
 	{
-		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) : expr = "high_population/swamp_savanna_forest/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/swamp_savanna_forest/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr = 
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(25,dollar_ha) " 
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value(  50, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 25[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 50[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr = 
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  50, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 50[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
-
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
-	// OPEN GEBIED
+
+	// open area
 	container open_area
 	{
-		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid): expr = "high_population/open_area/total";
+		attribute<dollar_ha> total_high_population (Geography/Suriname250mGrid) := high_population/open_area/total;
 
-		attribute<dollar_ha> proposed_road(Geography/Suriname250mGrid) : expr = 
-			"   float32(0.0) * (Present/accessibility/Road_proposed[dollar_ha] < value(50,dollar_ha) " 
-				" ? value(500, dollar_ha) "
-				" : (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Road_proposed, value(0,dollar_ha))))";
+		attribute<dollar_ha> proposed_road (Geography/Suriname250mGrid) :=
+			float32(0.0) * (Present/accessibility/road_proposed[dollar_ha] < 50[dollar_ha]
+				? 500[dollar_ha]
+				: max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/road_proposed, 0[dollar_ha]));
 
-		attribute<dollar_ha> proposed_dam(Geography/Suriname250mGrid) : expr = 
-			"  float32(0.0) * (max_elem(value( 500, dollar_ha) - value(  10, dollar_ha) * Present/accessibility/Dam, value(0,dollar_ha)))"
-			"+ float32(0.0) * (value( 500, dollar_ha) * float32(Present/policy/dam_impact_area == TRUE))";
+		attribute<dollar_ha> proposed_dam (Geography/Suriname250mGrid) :=
+			  float32(0.0) * max_elem(500[dollar_ha] - 10[dollar_ha] * Present/accessibility/dam, 0[dollar_ha])
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/policy/dam_impact_area == TRUE));
 
-		attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "total_high_population + proposed_road + proposed_dam";
+		attribute<dollar_ha> total (Geography/Suriname250mGrid) := total_high_population + proposed_road + proposed_dam;
 	}
 
-	// MAXIMALE GESCHIKTHEID
-	attribute<Classifications/LU/luEndogenous> lu_max_suit(Geography/Suriname250mGrid): expr = 
-		"='value("
-			" argmax("
-				"' + AsItemList(Classifications/LU/luEndogenous/name +'/total') +'"
-			" )"
-			",Classifications/LU/luEndogenous"
-		")'";
-
-	//attribute<dollar_ha> total (Geography/Suriname250mGrid): expr = "CurrentLandUse + neighbourhood + physical + other";
+	// the land-use type with the highest suitability
+	attribute<Classifications/LU/luEndogenous> lu_max_suit (Geography/Suriname250mGrid) :=
+		='value(
+			 argmax(
+				' + AsItemList(Classifications/LU/luEndogenous/Name + '/total') + '
+			 )
+			,Classifications/LU/luEndogenous
+		)';
 }

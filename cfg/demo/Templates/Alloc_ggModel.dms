@@ -4,112 +4,192 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                                        configuration file with configuration of the allocation model                                                                     **
+//**                       The allocation of one period, continuous and discrete, as described in Hilferink, M.Th.A. & P. Rietveld (1999), The Land Use Scanner:                              **
+//**                       an integrated model for long term projections of land use in urban and rural areas, Journal of Geographical Systems 1, p. 155-177.                                 **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
-container AllocatePeriod_ggModel: IsTemplate = "True"
+Template AllocatePeriod_ggModel
 {
-	// Begin CaseParameters
-	container SuitabilitySet;
-	container ClaimSet
-	{
-		parameter<YearDiffRange> ClaimPeriod;
-	}
-	// End CaseParameters
+	// begin case parameters
+	parameter<string> ScenarioName;
+	container         SuitabilitySet;
+	container         ClaimSet;
+	// end case parameters
 
-	container orgLanduse: Expr = "Present/landuse";
+	parameter<IterRange> nrIter     := /ModelParameters/Advanced/NrOfIterations;
+	parameter<ha_dollar> betaFactor := /ModelParameters/Advanced/BetaFactor;
+	unit<uint8>          RegioUnit  := Geography/Regions/ClaimUnit;
 
-	container CaseData : IsHidden = "True"
+	container orgLanduse :=
+		for_each_nedv(
+			  Classifications/LU/luEndogenous/Name
+			, 'CaseData/Land/HasFreeLand && Present/LandUse/endogenous == ' + string(id(Classifications/LU/luEndogenous)) + '[Classifications/LU/luEndogenous] ? Geography/CellArea : 0[luHa]'
+			, Geography/Suriname250mGrid
+			, luHa
+		), Descr = "The present land use in hectares per cell, on the land that the allocation fills.";
+
+	container CaseData
 	{
-		container Land: Descr = "These attributes are used to describe the freeLand for allocation"
+		container Land: Descr = "The land that is free for allocation: the cells in Suriname with an endogenous land use now."
 		{
-			attribute<gsz> FreeLand (Geography/Suriname250mGrid): Expr =
-				"IsDefined(Present/LandUse/endogenous) && Geography/Suriname250mGrid/isSuriname"
-					"? value(1, gsz)"
-					": value(0, gsz)";
+			attribute<bool> HasFreeLand (Geography/Suriname250mGrid) := IsDefined(Present/LandUse/endogenous) && Geography/Suriname250mGrid/isSuriname;
+			attribute<luHa> FreeLand    (Geography/Suriname250mGrid) := HasFreeLand ? Geography/CellArea : 0[luHa], Descr = "Lc: free land in each cell.";
 		}
 
-		container Compact
-		{
-			attribute<bool> HasFreeLand (Geography/Suriname250mGrid): Expr = "Land/FreeLand == value(1,gsz)";
+		container TotalPeriodClaims :=
+			for_each_nedv(
+				  Classifications/LU/luEndogenous/Name
+				, 'const(ClaimSet/ClaimHa[' + string(id(Classifications/LU/luEndogenous)) + '[Classifications/LU/luEndogenous]], RegioUnit)'
+				, RegioUnit
+				, luHa
+			), Descr = "Dj: the claims per region.";
 
-			unit<uint32> FreeLandCells: expr = "Subset(HasFreeLand)"
+		container Compact: Descr = "The free cells in a random order, so that the discrete allocation does not favour one part of the map when cells are equally suitable."
+		{
+			unit<uint32> FreeLandCells := select_with_org_rel(Land/HasFreeLand)
 			{
-				attribute<ratio>                      rnd_array:                                  expr = "rnd_uniform(0, FreeLandCells, range(Ratio, float32(0.0), float32(1.0)))";
-				attribute<FreeLandCells>              permutation:                                expr = "index(rnd_array)";
-				attribute<Geography/Suriname250mGrid> nr_OrgEntity2 (FreeLandCells):              expr = "nr_OrgEntity[permutation]";
-				attribute<FreeLandCells>              BaseGrid      (Geography/Suriname250mGrid): expr = "invert(nr_OrgEntity2)";
+				attribute<ratio>                      rnd_array     := rnd_uniform(/ModelParameters/Advanced/RandomSeed, FreeLandCells, range(ratio, 0f, 1f));
+				attribute<FreeLandCells>              permutation   := index(rnd_array);
+				attribute<Geography/Suriname250mGrid> org_rel2      := org_rel[permutation];
+				attribute<FreeLandCells>              BaseGrid      (Geography/Suriname250mGrid) := invert(org_rel2);
 			}
-			attribute<Geography/Regions/ClaimUnit> Region       (FreeLandCells):   expr = "Geography/Regions/Grids/data[FreeLandCells/nr_OrgEntity2]";
-			attribute<Geography/Regions/Atomair>   RegionAtomair(FreeLandCells):   expr = "Geography/Regions/Atomair/UnionData[FreeLandCells/nr_OrgEntity2]";
+			attribute<Geography/Regions/ClaimUnit>     Region        (FreeLandCells) := Geography/Regions/ClaimUnit/per_grid[FreeLandCells/org_rel2];
+			attribute<Geography/Regions/AtomicRegions> AtomicRegion  (FreeLandCells) := Geography/Regions/AtomicRegions/per_grid[FreeLandCells/org_rel2];
 
-			container Suitabilities: expr =
-				"for_each_nedv("
-					"   Classifications/LU/luEndogenous/Name"
-					",'lookup(FreeLandCells/nr_OrgEntity2, SuitabilitySet/'+Classifications/LU/luEndogenous/Name+'/total)'"
-					",FreeLandCells"
-					",dollar_ha "
-				")";
+			container Suitabilities :=
+				for_each_nedv(
+					  Classifications/LU/luEndogenous/Name
+					, 'SuitabilitySet/' + Classifications/LU/luEndogenous/Name + '/total[FreeLandCells/org_rel2]'
+					, FreeLandCells
+					, dollar_ha
+				);
 		}
+
+		container Compacted: Descr = "The free cells in map order, for the continuous allocation."
+		{
+			unit<uint32> ADomain := select_with_org_rel(Land/HasFreeLand), label = "allocation domain";
+
+			container SuitabilityMaps :=
+				for_each_nedv(
+					  Classifications/LU/luEndogenous/Name
+					, 'SuitabilitySet/' + Classifications/LU/luEndogenous/Name + '/total[ADomain/org_rel]'
+					, ADomain
+					, dollar_ha
+				);
+
+			attribute<ADomain> BaseGrid (Geography/Suriname250mGrid) := invert(ADomain/org_rel);
+
+			container Demands :=
+				for_each_nedv(
+					  Classifications/LU/luEndogenous/Name
+					, 'exp(betaFactor * SuitabilityMaps/' + Classifications/LU/luEndogenous/Name + ')[Units/DemandUnit]'
+					, ADomain
+					, Units/DemandUnit
+				), Descr = "exp(betaFactor * Scj): the suitability maps on an exponential scale.";
+
+			container RegioGrids :=
+				for_each_nedv(
+					  Classifications/LU/luEndogenous/Name
+					, 'RegioUnit/per_grid[ADomain/org_rel]'
+					, ADomain
+					, RegioUnit
+				);
+		}
+
+		container iterator := loop(Templates/_IterTemplate, nrIter);
 
 		container allocate_discrete
 		{
-			container Suitabilities: expr =
-				"for_each_nedv("
-					" Classifications/LU/luEndogenous/Name"
-					",'value(Compact/Suitabilities/' + Classifications/LU/luEndogenous/Name + ',dollar_ha_int32)'"
-					",Compact/FreeLandCells"
-					",dollar_ha_int32"
-				")";
+			container Suitabilities :=
+				for_each_nedv(
+					  Classifications/LU/luEndogenous/Name
+					, 'Compact/Suitabilities/' + Classifications/LU/luEndogenous/Name + '[dollar_ha_int32]'
+					, Compact/FreeLandCells
+					, dollar_ha_int32
+				);
 
-			attribute<String>  RegioRefs       (Classifications/LU/luEndogenous):expr = "Geography/Regions/Refs";
-			attribute<String>  UniqueRefValues (Geography/Regions/UniqueRefs):  expr = "Geography/Regions/UniqueRefs/Values";
+			attribute<string> RegioRefs       (Classifications/LU/luEndogenous) := Geography/Regions/Refs;
+			attribute<string> UniqueRefValues (Geography/Regions/UniqueRefs)    := Geography/Regions/UniqueRefs/Values;
 
-			container Claims: expr = "Templates/ClaimTemplate(ClaimSet)";
+			container Claims := Templates/ClaimTemplate(ClaimSet);
 			container FeasibleSolution;
 
-			container d_alloc: expr =
-				"discrete_alloc("
-					" Classifications/LU/luEndogenous/Name"
-					",Compact/FreeLandCells"
-					",Suitabilities"
-					",rlookup(RegioRefs, UniqueRefValues)"
-					",UniqueRefValues"
-					",Geography/Regions/Atomair"
-					",Compact/RegionAtomair"
-					",Claims/MinClaims"
-					",Claims/MaxClaims"
-					",int32(value(-1, dollar_m2))"
-					",FeasibleSolution"
-				")"
+			container d_alloc :=
+				discrete_alloc(
+					  Classifications/LU/luEndogenous/Name
+					, Compact/FreeLandCells
+					, Suitabilities
+					, rlookup(RegioRefs, UniqueRefValues)
+					, UniqueRefValues
+					, Geography/Regions/AtomicRegions
+					, Compact/AtomicRegion
+					, Claims/MinClaims
+					, Claims/MaxClaims
+					, int32(-1[dollar_m2])
+					, FeasibleSolution
+				)
 			{
 				attribute<Classifications/LU/luEndogenous> LandUse      (Compact/FreeLandCells);
-				attribute<Classifications/LU/luEndogenous> landuse_grid (Geography/Suriname250mGrid): expr = "landuse[Compact/FreeLandCells/BaseGrid]";
+				attribute<Classifications/LU/luEndogenous> landuse_grid (Geography/Suriname250mGrid) := landuse[Compact/FreeLandCells/BaseGrid];
 			}
 		}
 	}
-	container results
-	{
-		container landuse
-		{
-			attribute <Classifications/LU/luModel> Model (Geography/Suriname250mGrid): Expr =
-				"IsDefined(Endogenous)"
-					"? Classifications/LU/luEndogenous/nr_OrgEntity[Endogenous]"
-					": Present/LandUse/model";
-			attribute<Classifications/LU/HoofdKlassen> hoofdklassen (Geography/Suriname250mGrid): expr = "Classifications/LU/luModel/Hoofdklassennr[model]";
-			attribute<Classifications/LU/luEndogenous> Endogenous (Geography/Suriname250mGrid): Expr =
-				"CaseData/allocate_discrete/d_alloc/landuse_grid";
-			container per_type: expr =
-					"for_each_nedv("
-						" Classifications/LU/luEndogenous/label"
-						", 'Endogenous == value(' + Classifications/LU/luEndogenous/id_str + ',Classifications/LU/luEndogenous)'"
-						",Geography/Suriname250mGrid , Classifications/YesNo"
-					")";
 
+	container Results
+	{
+		container Continuous: Descr = "The land use from the continuous allocation: per cell the hectares of each land-use type."
+		{
+			container ClaimSummary: Descr = "Whether the claims add up to the free land; a necessary, but not sufficient, condition for a solution."
+			{
+				parameter<luHa> sumClaims      := sum(ClaimSet/ClaimHa);
+				parameter<luHa> freeLand       := sum(CaseData/Land/FreeLand);
+				parameter<bool> totalClaimsFit := freeLand >= sumClaims;
+				parameter<luHa> claimSlack     := max_elem(freeLand - sumClaims, 0[luHa]);
+				parameter<luHa> claimExcess    := max_elem(sumClaims - freeLand, 0[luHa]);
+			}
+			container LandUse
+			{
+				container Endogenous :=
+					for_each_nedv(
+						  Classifications/LU/luEndogenous/Name
+						, 'CaseData/iterator/lastIter/allocated_land/' + Classifications/LU/luEndogenous/Name + '/nrHaPerCell[CaseData/Compacted/BaseGrid]'
+						, Geography/Suriname250mGrid
+						, luHa
+					), Descr = "Per land-use type the hectares in each cell."
+				{
+					attribute<luHa> Total (Geography/Suriname250mGrid) := ='add(' + AsItemList(Classifications/LU/luEndogenous/Name) + ')';
+				}
+				attribute<Classifications/LU/luEndogenous> PredominantEndogenous (Geography/Suriname250mGrid) := ='CaseData/Land/HasFreeLand ? argmax(' + AsItemList('MakeDefined(Endogenous/' + Classifications/LU/luEndogenous/Name + ', 0[luHa])') + ')[Classifications/LU/luEndogenous] : (0 / 0)[Classifications/LU/luEndogenous]';
+				attribute<Classifications/LU/luModel>      Predominant           (Geography/Suriname250mGrid) := CaseData/Land/HasFreeLand ? Classifications/LU/luEndogenous/org_rel[PredominantEndogenous] : Present/LandUse/model, Descr = "Per cell the land-use type with the most hectares; the cells outside the allocation keep their present land use.";
+			}
+			container GOF: Descr = "Goodness of fit of the balancing."
+			{
+				unit<uint16>       ThisIterRange                      := range(IterRange, 0w, uint16(nrIter));
+				attribute<string>  IterNames          (ThisIterRange) := 'iter' + string(id(ThisIterRange));
+				attribute<luHa>    TotalDeviations    (ThisIterRange) := ='add(' + AsItemList('float32(id(ThisIterRange) == ' + string(id(ThisIterRange)) + '[ThisIterRange]) * CaseData/iterator/' + IterNames + '/TotalDeviation') + ')';
+				attribute<Potential> LogTotalDeviations (ThisIterRange) := log(TotalDeviations / 1[luHa])[Potential];
+				parameter<bool>    IsConverged                        := CaseData/iterator/lastIter/IsConverged, Descr = "True if the last iteration meets the convergence criterion; if not, raise NrOfIterations.";
+			}
 		}
-	#include <evaluation.dms>
+		container Discrete: Descr = "The land use from the discrete allocation: one land-use type per cell."
+		{
+			container LandUse
+			{
+				attribute<Classifications/LU/luEndogenous> Endogenous (Geography/Suriname250mGrid) := CaseData/allocate_discrete/d_alloc/landuse_grid;
+				attribute<Classifications/LU/luModel>      Model      (Geography/Suriname250mGrid) := IsDefined(Endogenous) ? Classifications/LU/luEndogenous/org_rel[Endogenous] : Present/LandUse/model;
+				attribute<Classifications/LU/MainClasses>  main_class (Geography/Suriname250mGrid) := Classifications/LU/luModel/MainClass_rel[Model];
+
+				container per_type :=
+					for_each_nedv(
+						  Classifications/LU/luEndogenous/Name
+						, 'Endogenous == ' + string(id(Classifications/LU/luEndogenous)) + '[Classifications/LU/luEndogenous]'
+						, Geography/Suriname250mGrid
+						, Classifications/YesNo
+					);
+			}
+		}
+
+		#include <evaluation.dms>
 	}
 }
-
-

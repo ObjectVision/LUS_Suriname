@@ -4,21 +4,21 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 //**                                                                                                                                                                                          **
-//**                                     In this configurationfile the suitability maps of the endogenous land use classes for the high population scenario is defined                        **
+//**                                     In this configuration file the suitability maps of the endogenous land-use types for the high population scenario are defined                     **
 //**                                                                                                                                                                                          **
-//**  Basislogic                                                                                                                                                                              **
+//**  Basic logic                                                                                                                                                                              **
 //**   * first attractive (+), then unattractive (-)                                                                                                                                          **
-//**   * start with including current landuse (whenever relevant                                                                                                                              **
+//**   * start with the current land use (where relevant)                                                                                                                                      **
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
 container high_population
 {
-	// agriculture_scattered
-	container agriculture_scattered
+	// agricultural scattered
+	container agricultural_scattered
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) * (Landuse/model == classifications/LU/luModel/v/agriculture_scattered
+			float32(1.0) * (Present/LandUse/model == Classifications/LU/luModel/V/agricultural_scattered
 				? value(3000, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -57,8 +57,8 @@ container high_population
 			+ float32(2.0) * (Classifications/soiltypes/total/agricultural_scattered[Present/physical/soil] * 500[dollar_ha]);
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
-			  float32(-1.0) *  (500[dollar_ha] * float32(Present/material/goud == TRUE))
-			+ float32(-1.0) *  (500[dollar_ha] * float32(Present/material/bauxiet == TRUE))
+			  float32(-1.0) *  (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(-1.0) *  (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
 			+ float32(0.0) *  (500[dollar_ha] * float32(Present/material/timber == TRUE));
 		
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
@@ -71,7 +71,7 @@ container high_population
 	container builtup
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) *  (Landuse/model == classifications/LU/luModel/v/builtup
+			float32(1.0) *  (Present/LandUse/model == Classifications/LU/luModel/V/builtup
 				? value(7500, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -110,8 +110,8 @@ container high_population
 			+ float32(1.0) * (Classifications/soiltypes/total/builtup[Present/physical/soil] * 500[dollar_ha]); 
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
-			  float32(0.7) *  (500[dollar_ha] * float32(Present/material/goud == TRUE))
-			+ float32(0.2) *  (500[dollar_ha] * float32(Present/material/bauxiet == TRUE))
+			  float32(0.7) *  (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(0.2) *  (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
 			+ float32(0.5) *  (500[dollar_ha] * float32(Present/material/timber == TRUE));
 		
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
@@ -120,11 +120,11 @@ container high_population
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLandUse + neighbourhood + accessibility + physical + material + policy;
 	}
 
-	// LANDBOUW GROOTSCHALIG
+	// agricultural large-scale
 	container agricultural_large_scale
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) * (Landuse/model == classifications/LU/luModel/v/agricultural_large_scale
+			float32(1.0) * (Present/LandUse/model == Classifications/LU/luModel/V/agricultural_large_scale
 				? value(5000, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -162,8 +162,8 @@ container high_population
 			+ float32(2.0) * (Classifications/soiltypes/total/agricultural_large_scale[Present/physical/soil]* 500[dollar_ha]);
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
-			  float32(-2.0) * (500[dollar_ha] * float32(Present/material/goud == TRUE))
-			+ float32(-2.0) * (500[dollar_ha] * float32(Present/material/bauxiet == TRUE))
+			  float32(-2.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(-2.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
 			+ float32(-2.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
 			
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
@@ -172,11 +172,11 @@ container high_population
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLandUse + neighbourhood + accessibility + physical + material + policy;
 	}
 
-	// LANDBOUW KLEINSCHALIG
+	// agricultural small-scale
 	container agricultural_small_scale
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) * (Landuse/model == classifications/LU/luModel/agricultural_small_scale
+			float32(1.0) * (Present/LandUse/model == Classifications/LU/luModel/V/agricultural_small_scale
 				? value(2000, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -214,8 +214,8 @@ container high_population
 			+ float32(0.0) * (Classifications/soiltypes/total/agricultural_small_scale[Present/physical/soil] * 500[dollar_ha]);
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
-			  float32(0.0) * (500[dollar_ha] * float32(Present/material/goud == TRUE))
-			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxiet == TRUE))
+			  float32(0.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
 			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
 			
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) := 
@@ -224,11 +224,11 @@ container high_population
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLandUse + neighbourhood + accessibility + physical + material + policy;
 	}
 
-	// LANDBOUW NAT
+	// agricultural wet
 	container agricultural_wet
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) * (Landuse/model == classifications/LU/luModel/agricultural_wet
+			float32(1.0) * (Present/LandUse/model == Classifications/LU/luModel/V/agricultural_wet
 				? value(5000, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -266,8 +266,8 @@ container high_population
 			+ float32(2.0) * (Classifications/soiltypes/total/agricultural_wet[Present/physical/soil] * 500[dollar_ha]);
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
-			  float32(0.0) * (500[dollar_ha] * float32(Present/material/goud == TRUE))
-			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxiet == TRUE))
+			  float32(0.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
 			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
 			
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
@@ -280,7 +280,7 @@ container high_population
 	container forest
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) * (Landuse/model == classifications/LU/luModel/forest
+			float32(1.0) * (Present/LandUse/model == Classifications/LU/luModel/V/forest
 				? value(2500, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -318,8 +318,8 @@ container high_population
 			+ float32(2.0) * (Classifications/soiltypes/total/forest[Present/physical/soil] * 500[dollar_ha]);
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) := 
-			  float32(0.0) * (500[dollar_ha] * float32(Present/material/goud == TRUE))
-			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxiet == TRUE))
+			  float32(0.0) * (500[dollar_ha] * float32(Present/material/gold == TRUE))
+			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/bauxite == TRUE))
 			+ float32(0.0) * (500[dollar_ha] * float32(Present/material/timber == TRUE));
 
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
@@ -328,11 +328,11 @@ container high_population
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLandUse + neighbourhood + accessibility + physical + material + policy;
 	}
 
-	// MOERAS SAVANNE forest
+	// swamp & savanna forest
 	container swamp_savanna_forest
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) * (Landuse/model == classifications/LU/luModel/swamp_savanna_forest
+			float32(1.0) * (Present/LandUse/model == Classifications/LU/luModel/V/swamp_savanna_forest
 				? value(2500, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -370,8 +370,8 @@ container high_population
 			+ float32(0.0) * (Classifications/soiltypes/total/swamp_savanna_forest[Present/physical/soil] * 500[dollar_ha]);
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
-			  float32(0.0) * 500[dollar_ha] * float32(Present/material/goud == TRUE)
-			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/bauxiet == TRUE)
+			  float32(0.0) * 500[dollar_ha] * float32(Present/material/gold == TRUE)
+			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/bauxite == TRUE)
 			+ float32(0.0) * 500[dollar_ha] * float32(Present/material/timber == TRUE);
 
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
@@ -380,11 +380,11 @@ container high_population
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLandUse + neighbourhood + accessibility + physical + material + policy;
 	}
 
-	// OPEN GEBIED
+	// open area
 	container open_area
 	{
 		attribute<dollar_ha> CurrentLanduse (Geography/Suriname250mGrid) := 
-			float32(1.0) * (Landuse/model == classifications/LU/luModel/open_area
+			float32(1.0) * (Present/LandUse/model == Classifications/LU/luModel/V/open_area
 				? value( 500, dollar_ha)
 				: value(   0, dollar_ha));
 
@@ -422,8 +422,8 @@ container high_population
 			+ float32(1.0) * (Classifications/soiltypes/total/open_area[Present/physical/soil] * 500[dollar_ha]);
 
 		attribute<dollar_ha> material (Geography/Suriname250mGrid) :=  
-			  float32(3.0) * 500[dollar_ha] * float32(Present/material/goud == TRUE)
-			+ float32(1.5) * 500[dollar_ha] * float32(Present/material/bauxiet == TRUE)
+			  float32(3.0) * 500[dollar_ha] * float32(Present/material/gold == TRUE)
+			+ float32(1.5) * 500[dollar_ha] * float32(Present/material/bauxite == TRUE)
 			+ float32(0.5) * 500[dollar_ha] * float32(Present/material/timber == TRUE);
 
 		attribute<dollar_ha> policy (Geography/Suriname250mGrid) :=  
@@ -432,11 +432,11 @@ container high_population
 		attribute<dollar_ha> total (Geography/Suriname250mGrid) :=  CurrentLanduse + neighbourhood + accessibility + physical + material + policy;
 	}
 
-	// MAXIMALE GESCHIKTHEID
-	attribute<Classifications/LU/luEndogenous> lu_max_suit(Geography/Suriname250mGrid) :=  
+	// the land-use type with the highest suitability
+	attribute<Classifications/LU/luEndogenous> lu_max_suit (Geography/Suriname250mGrid) :=  
 		='value(
 			 argmax(
-				' + AsItemList(Classifications/LU/luEndogenous/name +'/total') +'
+				' + AsItemList(Classifications/LU/luEndogenous/Name + '/total') +'
 			 )
 			,Classifications/LU/luEndogenous
 		)';
