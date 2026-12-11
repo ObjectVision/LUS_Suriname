@@ -22,7 +22,7 @@ The continuous allocation gives per cell the hectares of each land use type, in 
 | Allocation | Continuous and discrete, both available for every scenario |
 | Land use types allocated by the model | Agricultural scattered, builtup, agricultural large-scale, agricultural small-scale, agricultural wet, forest, swamp and savanna forest, open area |
 | Land use types read from a map | Water and foreign territory |
-| Suitability factors | Current land use; neighbourhood, including recent forest loss and built-up share; accessibility, including population within 10 km; physical factors (slope, elevation, soil type, clay, sand, pH, organic carbon, flood depth, surface water); materials (gold, bauxite, timber, mining scars); and protected areas. All weights are 0 except that of the current land use of the type itself, so that a student starts from an empty set |
+| Suitability factors | Current land use; neighbourhood, including recent forest loss and built-up share; accessibility, including seaports, ferry terminals and population within 10 km; physical factors (slope, elevation, soil type, clay, sand, pH, organic carbon, flood depth, surface water); materials (gold, bauxite, timber, mining scars); and protected areas. All weights are 0 except that of the current land use of the type itself, so that a student starts from an empty set |
 | Scenarios | `high_population` and `high_population_new_infrastructure` |
 
 ## Data

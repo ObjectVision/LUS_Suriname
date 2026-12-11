@@ -219,4 +219,49 @@ container prepare_data
 			attribute<string> highway        := osm/lines/highway[org_rel];
 		}
 	}
+
+	container Ports: Descr = "The seaports of Suriname in the World Port Index of NGA (Esri copy WPI_Ports2017) and the ferry terminals in the HOT OpenStreetMap export of Suriname, in UTM 21N, written as one point shapefile with the kind of port in port_type."
+	{
+		container wpi: StorageName = "=Parameters/DownloadDir + '/wpi/wpi_suriname.geojson'", StorageType = "gdal.vect", StorageReadOnly = "True"
+		{
+			unit<uint32> wpi_suriname
+			{
+				attribute<wgs84>  geometry;
+				attribute<string> Main_Port_Name;
+			}
+		}
+		container hot: StorageName = "=Parameters/DownloadDir + '/hot_ports/sea_ports.gpkg'", StorageType = "gdal.vect", StorageReadOnly = "True"
+		{
+			unit<uint32> sea_ports: SqlString = "SELECT * FROM sea_ports WHERE amenity = 'ferry_terminal'", Descr = "The export also has two harbour polygons, Moengo, which the World Port Index has too, and Saint-Laurent-du-Maroni; only the ferry terminals are read."
+			{
+				attribute<wgs84>  geometry;
+				attribute<string> name;
+			}
+		}
+		unit<uint32> ports := union_unit(wpi/wpi_suriname, hot/sea_ports), StorageName = "=Parameters/DataDir + '/Factor/ports.shp'", StorageType = "gdalwrite.vect"
+		{
+			attribute<utm21>  geometry  := convert(union_data(., wpi/wpi_suriname/geometry, hot/sea_ports/geometry), utm21);
+			attribute<string> name      := union_data(., wpi/wpi_suriname/Main_Port_Name, hot/sea_ports/name);
+			attribute<string> port_type := union_data(., const('seaport', wpi/wpi_suriname), const('ferry', hot/sea_ports));
+		}
+	}
+
+	container ProtectedAreas: Descr = "The layer Beschermde Gebieden Suriname on Suriname Online (GISsat and Esri), in UTM 21N, written as the shapefile that demo/Present/policy.dms reads. The layer has no licence; it is used here for education only."
+	{
+		container sbb: StorageName = "=Parameters/DownloadDir + '/protected_areas_sbb/beschermde_gebieden_suriname.geojson'", StorageType = "gdal.vect", StorageReadOnly = "True"
+		{
+			unit<uint32> beschermde_gebieden_suriname
+			{
+				attribute<wgs84>  geometry (poly);
+				attribute<string> NAME;
+				attribute<string> CATEGORY;
+			}
+		}
+		unit<uint32> areas := select_with_org_rel(IsDefined(sbb/beschermde_gebieden_suriname/NAME)), StorageName = "=Parameters/DataDir + '/Factor/protected_areas.shp'", StorageType = "gdalwrite.vect"
+		{
+			attribute<utm21>  geometry (poly) := convert(sbb/beschermde_gebieden_suriname/geometry[org_rel], utm21);
+			attribute<string> name            := sbb/beschermde_gebieden_suriname/NAME[org_rel];
+			attribute<string> category        := sbb/beschermde_gebieden_suriname/CATEGORY[org_rel];
+		}
+	}
 }

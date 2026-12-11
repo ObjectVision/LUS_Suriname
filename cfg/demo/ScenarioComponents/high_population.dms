@@ -52,6 +52,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 			
 
@@ -117,6 +119,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 5  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 			
 
@@ -182,6 +186,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 
@@ -246,6 +252,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value( 2.5, dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) :=  
@@ -310,6 +318,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 
@@ -374,6 +384,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(10  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) :=  
@@ -438,6 +450,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) :=  
@@ -502,6 +516,8 @@ container high_population
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/Village,     0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/materials,   0[dollar_ha]))
 			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/airport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/seaport,     0[dollar_ha]))
+			+ float32(0.0) * (max_elem(500[dollar_ha] - value(50  , dollar_ha) * Present/accessibility/ferry,       0[dollar_ha]))
 			+ float32(0.0) * Present/accessibility/population_10km * 500[dollar_ha];
 
 		attribute<dollar_ha> physical (Geography/Suriname250mGrid) := 

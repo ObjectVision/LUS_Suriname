@@ -8,7 +8,7 @@
 //**                                                                                                                                                                                          **
 //**********************************************************************************************************************************************************************************************
 
-container accessibility: Descr = "Travel-cost distances to rivers, roads, towns, villages, airports and raw materials, over a resistance grid of land use and slope."
+container accessibility: Descr = "Travel-cost distances to rivers, roads, towns, villages, airports, seaports, ferry terminals and raw materials, over a resistance grid of land use and slope."
 {
 	attribute<impedance> impedance_grid (Geography/Suriname250mGrid) := preparation/DistTo/resistance/grid;
 
@@ -21,6 +21,8 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 	attribute<impedance> town           (Geography/Suriname250mGrid) := preparation/DistTo/town;
 	attribute<impedance> village        (Geography/Suriname250mGrid) := preparation/DistTo/village;
 	attribute<impedance> airport        (Geography/Suriname250mGrid) := preparation/DistTo/airport;
+	attribute<impedance> seaport        (Geography/Suriname250mGrid) := preparation/DistTo/seaport, Descr = "The seaports in the World Port Index: Paramaribo, Paranam, Moengo and Nieuw Nickerie.";
+	attribute<impedance> ferry          (Geography/Suriname250mGrid) := preparation/DistTo/ferry, Descr = "The ferry terminals in OpenStreetMap, mostly on the Suriname, Commewijne, Corantijn and Marowijne rivers.";
 	attribute<impedance> materials      (Geography/Suriname250mGrid) := preparation/DistTo/materials;
 	attribute<ratio>     population_10km (Geography/Suriname250mGrid) := value(preparation/population/within_10km / max(preparation/population/within_10km), ratio), Descr = "Inhabitants within 10 km, weighted by distance, relative to the highest value in Suriname.";
 
@@ -36,6 +38,8 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 		attribute<string>                  town_labels   (preparation/town_labels)       := preparation/town_labels/name, DialogType = "LabelText";
 		attribute<Geography/SurinameCoord> village       (preparation/village_ul)        := preparation/village_ul/location;
 		attribute<Geography/SurinameCoord> airport       (sources/airport)               := sources/airport/location;
+		attribute<Geography/SurinameCoord> seaport       (preparation/seaport)           := preparation/seaport/location;
+		attribute<Geography/SurinameCoord> ferry         (preparation/ferry)             := preparation/ferry/location;
 	}
 
 	container sources: IsHidden = "True"
@@ -232,6 +236,17 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			}
 			attribute<Geography/Suriname250mGrid> gridnr := location[Geography/Suriname250mGrid];
 		}
+		unit<uint32> port
+		:	DialogData      = "location"
+		,	DialogType      = "Map"
+		,	StorageName     = "%ProjDir%/data/Factor/ports.dbf"
+		,	StorageReadOnly = "True"
+		,	Descr           = "Seaports from the World Port Index and ferry terminals from OpenStreetMap. Written by cfg/prepare_data.dms."
+		{
+			attribute<geography/SurinameCoord> location: StorageName = "%ProjDir%/data/Factor/ports.shp", label = "port";
+			attribute<string>                  name;
+			attribute<string>                  port_type: Descr = "seaport or ferry.";
+		}
 		unit<uint32> dam
 		:	DialogData      = "geometry"
 		,	DialogType      = "Map"
@@ -385,6 +400,17 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 				parameter<float32> LabelSize := 18f, DialogType = "LabelSize";
 			}
 		}
+		unit<uint32> seaport := select_with_org_rel(sources/port/port_type == 'seaport'), DialogData = "location", DialogType = "Map"
+		{
+			attribute<Geography/SurinameCoord>    location := sources/port/location[org_rel];
+			attribute<string>                     name     := sources/port/name[org_rel], DialogType = "LabelText";
+			attribute<Geography/Suriname250mGrid> gridnr   := location[Geography/Suriname250mGrid];
+		}
+		unit<uint32> ferry := select_with_org_rel(sources/port/port_type == 'ferry'), DialogData = "location", DialogType = "Map"
+		{
+			attribute<Geography/SurinameCoord>    location := sources/port/location[org_rel];
+			attribute<Geography/Suriname250mGrid> gridnr   := location[Geography/Suriname250mGrid];
+		}
 		container DistGridLocationTo
 		{
 			Template template_pointset
@@ -425,6 +451,8 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			attribute<impedance> town          (Geography/Suriname250mGrid) := griddist(resistance/grid, preparation/town/gridnr,                         const(0[impedance], preparation/town));
 			attribute<impedance> village       (Geography/Suriname250mGrid) := griddist(resistance/grid, preparation/village_ul/gridnr,                   const(0[impedance], preparation/village_ul));
 			attribute<impedance> airport       (Geography/Suriname250mGrid) := griddist(resistance/grid, sources/airport/gridnr,                          const(0[impedance], sources/airport));
+			attribute<impedance> seaport       (Geography/Suriname250mGrid) := griddist(resistance/grid, preparation/seaport/gridnr,                      const(0[impedance], preparation/seaport));
+			attribute<impedance> ferry         (Geography/Suriname250mGrid) := griddist(resistance/grid, preparation/ferry/gridnr,                        const(0[impedance], preparation/ferry));
 			attribute<impedance> materials     (Geography/Suriname250mGrid) := griddist(resistance/grid, sources/materials/gridnr,                        const(0[impedance], sources/materials));
 		}
 	}
