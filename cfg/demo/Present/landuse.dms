@@ -22,6 +22,7 @@ container LandUse
 		:	StorageName     = "%ProjDir%/data/LandUse/agro_landuse.shp"
 		,	StorageType     = "gdal.vect"
 		,	StorageReadOnly = "True"
+		,	Source          = "The agricultural land-use map of CELOS, a printed map that was georeferenced and digitised for the project."
 		{
 			attribute<geography/SurinameCoord>           geometry (poly);
 			attribute<uint32>                            class;
@@ -32,6 +33,7 @@ container LandUse
 		:	StorageName     = "%ProjDir%/data/LandUse/vegetation_utm.shp"
 		,	StorageType     = "gdal.vect"
 		,	StorageReadOnly = "True"
+		,	Source          = "The vegetation map of CELOS, a printed map that was georeferenced and digitised for the project."
 		{
 			attribute<geography/SurinameCoord>           geometry (poly);
 			attribute<uint32>                            class;
@@ -42,6 +44,7 @@ container LandUse
 		:	StorageName     = "%ProjDir%/data/LandUse/deforestation_gold_2000_suriname.shp"
 		,	StorageType     = "gdal.vect"
 		,	StorageReadOnly = "True"
+		,	Source          = "WWF: the areas deforested in 2000, mainly by gold mining in the gold concessions."
 		{
 			attribute<geography/SurinameCoord> geometry (poly);
 		}
@@ -50,6 +53,7 @@ container LandUse
 		:	StorageName     = "%ProjDir%/data/LandUse/deforestation_gold_2008_suriname.shp"
 		,	StorageType     = "gdal.vect"
 		,	StorageReadOnly = "True"
+		,	Source          = "WWF: the areas deforested in 2008, mainly by gold mining in the gold concessions."
 		{
 			attribute<geography/SurinameCoord> geometry (poly);
 		}

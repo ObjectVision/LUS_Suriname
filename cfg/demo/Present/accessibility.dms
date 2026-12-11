@@ -92,6 +92,7 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 			,	StorageName     = "%ProjDir%/data/Factor/hydro.shp"
 			,	StorageType     = "gdal.vect"
 			,	StorageReadOnly = "True"
+			,	Source          = "CBL: a vector file of the rivers and lakes."
 			,	Descr           = "Rivers as polygons; the distance to a river is measured from its banks."
 			{
 				attribute<geography/SurinameCoord> geometry (poly): label = "river";
@@ -207,6 +208,7 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 		,	DialogType      = "Map"
 		,	StorageName     = "%ProjDir%/data/Factor/villages.dbf"
 		,	StorageReadOnly = "True"
+		,	Source          = "Narena: a point file of the villages, without their size. Villages that are in the list from Wikipedia (village_wikipedia) are taken to be larger."
 		{
 			attribute<geography/SurinameCoord> location
 			:	label       = "village"
