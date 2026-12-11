@@ -10,7 +10,7 @@
 
 container Geography: Using = "Units", IsHidden = "True"
 {
-	unit<fpoint> SurinameCoord: SpatialReference = "EPSG:32621", DialogData = "Present/Reference/admin_regions/geometry", Descr = "Projection WGS 84 / UTM zone 21N.";
+	unit<fpoint> SurinameCoord: SpatialReference = "EPSG:32621", Descr = "Projection WGS 84 / UTM zone 21N.";
 	parameter<m>    Gridsize := 250[m];
 	parameter<luHa> CellArea := Gridsize * Gridsize / 10000[m2 / luHa], Descr = "The area of one grid cell.";
 
