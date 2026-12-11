@@ -10,7 +10,7 @@
 
 container Geography: Using = "Units", IsHidden = "True"
 {
-	unit<fpoint> SurinameCoord: DialogData = "Present/Reference/admin_regions/geometry", Descr = "Projection WGS 84 / UTM zone 21N.";
+	unit<fpoint> SurinameCoord: SpatialReference = "EPSG:32621", DialogData = "Present/Reference/admin_regions/geometry", Descr = "Projection WGS 84 / UTM zone 21N.";
 	parameter<m>    Gridsize := 250[m];
 	parameter<luHa> CellArea := Gridsize * Gridsize / 10000[m2 / luHa], Descr = "The area of one grid cell.";
 
@@ -38,7 +38,7 @@ container Geography: Using = "Units", IsHidden = "True"
 			, point_xy(1990s, 2025s)
 		), Descr = "The model grid: Suriname in cells of 250 m."
 	{
-		attribute<SurinameCoord>                   geometry   := (fpoint(id(.)) + point_xy(0.5f, 0.5f)) * fpoint(GetProjectionFactor(.)) + fpoint(GetProjectionOffset(.));
+		attribute<SurinameCoord>                   geometry   := value((fpoint(id(.)) + point_xy(0.5f, 0.5f)) * fpoint(GetProjectionFactor(.)) + fpoint(GetProjectionOffset(.)), SurinameCoord);
 		attribute<bool>                            isSuriname := isDefined(poly2grid(Present/Reference/admin_regions_detail/geometry, .));
 		attribute<Suriname250mGridSrc>             GridSrcNr  := geometry[Suriname250mGridSrc];
 		attribute<Present/Reference/admin_regions> regionnr   := poly2grid(Present/Reference/admin_regions/geometry, .);
