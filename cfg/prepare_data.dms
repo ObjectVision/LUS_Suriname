@@ -83,6 +83,7 @@ container prepare_data
 		container Hansen       := Window_T(-60d, 10d, 0.00025, 0.00025);
 		container SurfaceWater := Window_T(-60d, 10d, 0.00025, 0.00025);
 		container Mining       := Window_T(-79.40655, 8.29206, 0.00045, 0.00045), Descr = "Read at five times the pixel size of 9e-05 degrees, about 50 m, the distance between the sample points.";
+		container Rice         := Window_T(-90d, 45d, 0.0003593261136478086, 0.0003593261136478086), Descr = "Read at twice the pixel size of 0.00017966 degrees, about 40 m, close to the distance between the sample points.";
 		container GHSL         := Window_T(-60.007916406594106, 9.099583499612905, 0.0008333333300326821, 0.0008333333299795073);
 		container Flood        := Window_T(-60.010415566694434, 10.00706666666666, 0.0008333333356347339, 0.0008333333333325754);
 	}
@@ -120,6 +121,17 @@ container prepare_data
 
 		attribute<uint8> until_StartYear (Grid250m) := uint8(sum(uint32(year > 0w && year <= Parameters/StartYear), Grid50m/cell_rel) * 100 / SamplesPerCell), StorageName = "=Parameters/DataDir + '/LandUse/mining_scars_until_2023.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
 		attribute<uint8> after_StartYear (Grid250m) := uint8(sum(uint32(year > Parameters/StartYear), Grid50m/cell_rel) * 100 / SamplesPerCell),             StorageName = "=Parameters/DataDir + '/LandUse/mining_scars_after_2023.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
+	}
+
+	container PaddyRice: Descr = "GlobalRice20, paddy rice in 2024, 20 m in latitude and longitude, read at about 40 m. Per cell of 250 m the percentage of the sample points with paddy rice."
+	{
+		unit<ipoint> Window := Windows/Rice/result
+		{
+			attribute<uint8> paddy: StorageName = "=Parameters/DownloadDir + '/globalrice20/2024_Lat0_Lon-90.tif'", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "1 is paddy rice, 0 is not; the tile covers 0 to 45 degrees north and 90 to 45 degrees west.";
+		}
+		attribute<uint8> paddy (Grid50m) := Window/paddy[Grid50m/latlon[Window]];
+
+		attribute<uint8> rice_paddy_2024 (Grid250m) := uint8(sum(uint32(paddy == 1b), Grid50m/cell_rel) * 100 / SamplesPerCell), StorageName = "=Parameters/DataDir + '/LandUse/rice_paddy_2024.tif'", StorageType = "gdalwrite.grid", StorageOptions = "COMPRESS=DEFLATE";
 	}
 
 	container ForestLoss: Descr = "Hansen Global Forest Change 2024 v1.12, the year of forest loss, 30 m in latitude and longitude. Per cell of 250 m the percentage of the sample points with forest loss in a period."
@@ -217,6 +229,37 @@ container prepare_data
 		{
 			attribute<utm21>  geometry (arc) := convert(osm/lines/geometry[org_rel], utm21);
 			attribute<string> highway        := osm/lines/highway[org_rel];
+		}
+	}
+
+	container Villages: Descr = "OpenStreetMap, Geofabrik extract of Suriname: the places of the types city, town, village and hamlet in Suriname, in UTM 21N, written as the point shapefile that demo/Present/accessibility.dms reads. The extract also holds places in the neighbouring countries; these are left out."
+	{
+		container osm: StorageName = "=Parameters/DownloadDir + '/osm/suriname-latest.osm.pbf'", StorageType = "gdal.vect", StorageReadOnly = "True"
+		{
+			unit<uint32> points
+			{
+				attribute<wgs84>  geometry;
+				attribute<string> name;
+				attribute<string> place;
+			}
+		}
+		unit<uint32> admin_regions: StorageName = "=Parameters/DataDir + '/Reference/admin_regions_detail.shp'", StorageType = "gdal.vect", StorageReadOnly = "True", Descr = "The administrative regions of Suriname; they define which cells are in Suriname, as in demo/Present/Reference.dms."
+		{
+			attribute<utm21> geometry (poly);
+		}
+		attribute<bool> IsSuriname (Grid250m) := IsDefined(poly2grid(admin_regions/geometry, Grid250m));
+
+		unit<uint8> PlaceTypes: nrofrows = 4, Descr = "The types of place that are read; the others, such as neighbourhood and locality, are left out."
+		{
+			attribute<string> name: ['city', 'town', 'village', 'hamlet'];
+		}
+		attribute<bool> IsPlace (osm/points) := IsDefined(rlookup(osm/points/place, PlaceTypes/name)) && IsSuriname[convert(osm/points/geometry, utm21)[Grid250m]];
+
+		unit<uint32> villages := select_with_org_rel(IsPlace), StorageName = "=Parameters/DataDir + '/Factor/villages.shp'", StorageType = "gdalwrite.vect"
+		{
+			attribute<utm21>  geometry := convert(osm/points/geometry[org_rel], utm21);
+			attribute<string> name     := osm/points/name[org_rel];
+			attribute<string> place    := osm/points/place[org_rel], Descr = "city, town, village or hamlet.";
 		}
 	}
 

@@ -10,8 +10,8 @@
 
 container LandUse
 {
-	attribute<Classifications/LU/luModel>      model       (Geography/Suriname250mGrid) := preparation/landcover_2023/LandUse, Descr = "The land use of the start year 2023: the land cover map of 2023 with the mining scars, completed with the map of 2010 for what the land cover map does not distinguish.";
-	attribute<Classifications/LU/luModel>      model_2010  (Geography/Suriname250mGrid) := preparation/agr_veg_sea/LandUse, Descr = "The land use of 2010, from which the start year takes what the land cover map does not distinguish: the agricultural land-use map, completed with the vegetation map, gold mining, built-up area from roads, rivers and villages.";
+	attribute<Classifications/LU/luModel>      model       (Geography/Suriname250mGrid) := preparation/landcover_2023/LandUse, Descr = "The land use of the start year 2023: the land cover map of 2023 with the mining scars and the paddy rice, completed with the map of 2010 for what the land cover map does not distinguish.";
+	attribute<Classifications/LU/luModel>      model_2010  (Geography/Suriname250mGrid) := preparation/agr_veg_sea/LandUse, Descr = "The land use of 2010, from which the start year takes what the land cover map does not distinguish: the agricultural land-use map, completed with the vegetation map, gold mining, built-up area from roads, water from the surface water map and villages from OpenStreetMap.";
 	attribute<Classifications/LU/MainClasses>  main_class  (Geography/Suriname250mGrid) := Classifications/LU/luModel/MainClass_rel[model];
 	attribute<Classifications/LU/luEndogenous> endogenous  (Geography/Suriname250mGrid) := rlookup(model, Classifications/LU/luEndogenous/org_rel);
 	attribute<ratio>                           builtup_share (Geography/Suriname250mGrid) := value(min_elem(float32(sources/ghsl_builtup/builtup_m2_2020) + (float32(sources/ghsl_builtup/builtup_m2_2025) - float32(sources/ghsl_builtup/builtup_m2_2020)) * float32(/ModelParameters/Advanced/StartYear - 2020[YearRange]) / 5f, float32(Geography/CellArea / 1[luHa]) * 10000f) / (float32(Geography/CellArea / 1[luHa]) * 10000f), ratio), Descr = "Share of the cell covered by buildings in the start year, interpolated between GHSL 2020 and 2025.";
@@ -85,6 +85,10 @@ container LandUse
 		{
 			attribute<uint8> until_2023 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/mining_scars_until_2023.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
 			attribute<uint8> after_2023 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/mining_scars_after_2023.tif", StorageType = "gdal.grid", StorageReadOnly = "True", Descr = "Seen in 2024 up to the third quarter of 2026: observed change after the start year.";
+		}
+		container paddy_rice: Descr = "GlobalRice20: per cell the percentage of paddy rice in 2024, the year after the start year. Written by cfg/prepare_data.dms."
+		{
+			attribute<uint8> rice_2024 (Geography/Suriname250mGrid): StorageName = "%ProjDir%/data/LandUse/rice_paddy_2024.tif", StorageType = "gdal.grid", StorageReadOnly = "True";
 		}
 	}
 	container preparation: IsHidden = "True"
@@ -182,19 +186,14 @@ container LandUse
 					? Classifications/LU/luModel/V/builtup
 					: agr_veg_with_foreign/LandUse;
 		}
-		container agr_veg_river: Descr = "Areas of the class other with at least one cell of a major river become water."
+		container agr_veg_river: Descr = "Cells of the class other that were water in at least WaterMinOccurrence percent of the observations of the JRC become water."
 		{
-			attribute<bool> IsMajorRiverCell (Geography/Suriname250mGrid) := pcount(accessibility/preparation/DistGridLocationTo/river_major/pointset/gridnr) > 0;
+			attribute<bool> IsWater (Geography/Suriname250mGrid) := physical/sources/new_layers/surface_water_occurrence >= /ModelParameters/Advanced/WaterMinOccurrence;
 
-			unit<uint32> DistrictLandUse := district(agr_veg_with_builtup_area/LandUse)
-			{
-				attribute<Classifications/LU/luModel> LandUse      := modus(agr_veg_with_builtup_area/LandUse, districts);
-				attribute<bool>                       isRiverMajor := any(IsMajorRiverCell, districts);
-			}
-			attribute<bool> isRiverMajorDistrict (Geography/Suriname250mGrid) :=
-				DistrictLandUse/LandUse[DistrictLandUse/districts] == Classifications/LU/luModel/V/other && DistrictLandUse/isRiverMajor[DistrictLandUse/districts];
 			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
-				isRiverMajorDistrict ? Classifications/LU/luModel/V/water : agr_veg_with_builtup_area/LandUse;
+				IsWater && agr_veg_with_builtup_area/LandUse == Classifications/LU/luModel/V/other
+					? Classifications/LU/luModel/V/water
+					: agr_veg_with_builtup_area/LandUse;
 		}
 		container agr_veg_river_village: Descr = "Villages get at least one cell of built-up area."
 		{
@@ -230,7 +229,7 @@ container LandUse
 					: agr_veg_river_vil_no_other/LandUse;
 		}
 
-		container landcover_2023: Descr = "The land use of the start year 2023: the map of 2010 updated with the change that the land cover map of 2023 and the mining scars show. The land cover map does not distinguish the types of agriculture, nor shifting cultivation, savanna forest or swamp forest under trees, so these keep their type of 2010."
+		container landcover_2023: Descr = "The land use of the start year 2023: the map of 2010 updated with the change that the land cover map of 2023, the mining scars and the paddy rice show. The land cover map does not distinguish the types of agriculture, nor shifting cultivation, savanna forest or swamp forest under trees, so these keep their type of 2010."
 		{
 			unit<uint8> Classes: nrofrows = 7, Descr = "The classes of the land cover map."
 			{
@@ -261,12 +260,14 @@ container LandUse
 
 			attribute<bool> is_built   (Geography/Suriname250mGrid) := sources/landcover_2023/built_area >= /ModelParameters/Advanced/BuiltAreaMinPercentage;
 			attribute<bool> is_mining  (Geography/Suriname250mGrid) := sources/mining_scars/until_2023 >= /ModelParameters/Advanced/MiningScarMinPercentage;
+			attribute<bool> is_rice    (Geography/Suriname250mGrid) := sources/paddy_rice/rice_2024 >= /ModelParameters/Advanced/RiceMinPercentage;
 			attribute<bool> is_village (Geography/Suriname250mGrid) := accessibility/preparation/village_ul/IsVillage || accessibility/preparation/village_large/IsVillage;
 
 			attribute<Classifications/LU/luModel> LandUse (Geography/Suriname250mGrid) :=
 				  !Geography/Suriname250mGrid/isSuriname || !IsDefined(dominant) || lu_2010 == Classifications/LU/luModel/V/foreign ? lu_2010
 				: is_village || is_built                                         ? Classifications/LU/luModel/V/builtup
 				: is_mining                                                      ? Classifications/LU/luModel/V/open_area
+				: is_rice                                                        ? Classifications/LU/luModel/V/agricultural_wet
 				: lu_2010 == Classifications/LU/luModel/V/water                  ? lu_2010
 				: dominant == Classes/V/built_area                               ? Classifications/LU/luModel/V/builtup
 				: dominant == Classes/V/bare_ground                              ? Classifications/LU/luModel/V/open_area
@@ -276,7 +277,7 @@ container LandUse
 				: is_agr_2010 || is_nat_2010                                     ? lu_2010
 				: dominant == Classes/V/flooded_vegetation                       ? Classifications/LU/luModel/V/swamp_savanna_forest
 				:                                                                  Classifications/LU/luModel/V/open_area
-			,	Descr = "Under trees a cell keeps its type of 2010, except builtup that is no longer built up, which becomes forest. Flooded vegetation and rangeland keep agriculture and swamp and savanna forest of 2010; otherwise flooded vegetation becomes swamp and savanna forest and rangeland open area. Water of 2010 stays water: the land cover map sees parts of the Brokopondo reservoir and of the rivers as trees or flooded vegetation.";
+			,	Descr = "Under trees a cell keeps its type of 2010, except builtup that is no longer built up, which becomes forest. Flooded vegetation and rangeland keep agriculture and swamp and savanna forest of 2010; otherwise flooded vegetation becomes swamp and savanna forest and rangeland open area. A cell with at least RiceMinPercentage percent paddy rice becomes wet agriculture. Water of 2010 stays water: the land cover map sees parts of the Brokopondo reservoir and of the rivers as trees or flooded vegetation.";
 		}
 	}
 

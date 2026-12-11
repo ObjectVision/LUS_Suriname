@@ -194,21 +194,13 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 				attribute<Classifications/roadtype> OSMtype := const(13, ., Classifications/roadtype), label = "proposed crossways";
 			}
 		}
-		unit<uint32> village_wikipedia: nrofrows = 27, Descr = "The larger villages, from Wikipedia."
-		{
-			attribute<string> name:
-			['Albina','Brokopondo','Groningen','Lelydorp','Nieuw Amsterdam','Nieuw Nickerie',
-			 'Onverwacht','Totness','Alkmaar','Berg en Dal','Berlijn','Bigi Poika','Brownsweg','Cabendadorp',
-			 'Katwijk','Meerzorg','Mungo','Nieuw Rotterdam','Palemeu','Peperpot','Pokigron','Post Utrecht',
-			 'Spilawini','Thorarica','Vier Kinderen','Wageningen','Zanderij'
-			 ];
-		}
 		unit<uint32> village
 		:	DialogData      = "location"
 		,	DialogType      = "Map"
 		,	StorageName     = "%ProjDir%/data/Factor/villages.dbf"
 		,	StorageReadOnly = "True"
-		,	Source          = "Narena: a point file of the villages, without their size. Villages that are in the list from Wikipedia (village_wikipedia) are taken to be larger."
+		,	Source          = "OpenStreetMap, Geofabrik extract of December 2026: the places of the types city, town, village and hamlet in Suriname."
+		,	Descr           = "The villages. Written by cfg/prepare_data.dms."
 		{
 			attribute<geography/SurinameCoord> location
 			:	label       = "village"
@@ -218,8 +210,9 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 				parameter<float32> SymbolSize  := 14f, DialogType = "SymbolSize";
 				parameter<int16>   SymbolIndex := 169s, DialogType = "SymbolIndex";
 			}
-			attribute<string> name: DialogType = "LabelText", Descr = "The name of the village.";
-			attribute<uint8>  size_class := isDefined(rlookup(name, village_wikipedia/name)) ? 2b : 1b, Descr = "2 for the larger villages, 1 for the others.";
+			attribute<string> name:  DialogType = "LabelText", Descr = "The name of the village.";
+			attribute<string> place: Descr = "city, town, village or hamlet.";
+			attribute<uint8>  size_class := place == 'city' || place == 'town' ? 2b : 1b, Descr = "2 for the larger villages, the cities and towns, and 1 for the others.";
 		}
 		unit<uint32> airport
 		:	DialogData      = "geometry"
@@ -376,11 +369,13 @@ container accessibility: Descr = "Travel-cost distances to rivers, roads, towns,
 
 		unit<uint32> town :=
 			select_with_org_rel(
-				   sources/village/name == 'Nieuw Nickerie'
-				|| sources/village/name == 'Paramaribo'
-				|| sources/village/name == 'Albina'
-				|| sources/village/name == 'Brownsweg'
-			), DialogData = "location", DialogType = "Map"
+				(
+					   sources/village/name == 'Nieuw Nickerie'
+					|| sources/village/name == 'Paramaribo'
+					|| sources/village/name == 'Albina'
+					|| sources/village/name == 'Brownsweg'
+				) && sources/village/place != 'hamlet'
+			), DialogData = "location", DialogType = "Map", Descr = "The four towns of the model; a hamlet that is also called Albina is not one of them."
 		{
 			attribute<Geography/SurinameCoord> location := sources/village/location[org_rel], label = "town"
 			{

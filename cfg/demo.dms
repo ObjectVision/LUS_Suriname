@@ -39,6 +39,8 @@ container LUS_Suriname: IntegrityCheck = "GeoDmsMajorVersionNumber() > 17 || (Ge
 			parameter<uint32>     RandomSeed             := 0, Descr = "Seed of the random order in which the discrete allocation visits cells with equal suitability.";
 			parameter<uint8>      BuiltAreaMinPercentage  := 30b, Descr = "In the land use of the start year a cell is builtup if built-up area covers at least this percentage of it (Esri land cover 2023). With the class with the largest share instead, suburbs with gardens become trees.";
 			parameter<uint8>      MiningScarMinPercentage := 50b, Descr = "In the land use of the start year a cell is open area if mining scars cover at least this percentage of it (Amazon Mining Watch).";
+			parameter<uint8>      RiceMinPercentage       := 25b, Descr = "In the land use of the start year a cell is wet agriculture if paddy rice covers at least this percentage of it (GlobalRice20, 2024).";
+			parameter<uint8>      WaterMinOccurrence      := 50b, Descr = "A cell that the vegetation and agricultural maps leave undefined is water if it was water in at least this percentage of the observations of 1984 to 2021 (JRC Global Surface Water).";
 
 			unit<uint8> Scenarios: nrofrows = 2
 			{
